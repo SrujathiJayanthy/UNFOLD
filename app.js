@@ -418,6 +418,10 @@
             if (a.rule.type === "fieldPlays") return ((st.field || {}).plays || 0) >= a.rule.min;
             if (a.rule.type === "fieldFlag") return !!(((st.field || {}).flags || {})[a.rule.flag]);
             if (a.rule.type === "fieldPct") return ((st.field || {}).bestPct || 0) >= a.rule.min;
+            if (a.rule.type === "factoryPlays") return ((st.factory || {}).plays || 0) >= a.rule.min;
+            if (a.rule.type === "factoryFlag") return !!(((st.factory || {}).flags || {})[a.rule.flag]);
+            if (a.rule.type === "arcadeFlag") return !!(((st.arcade || {}).flags || {})[a.rule.flag]);
+            if (a.rule.type === "scrollFlag") return !!(((st.scroll || {}).flags || {})[a.rule.flag]);
             if (a.rule.type === "agency") return ((st.agency || {}).plays || 0) > 0 && ((st.agency || {}).bestFirst || 0) >= a.rule.min;
             return false;
           }
@@ -463,7 +467,7 @@
     { xp: 3200, name: "Wide open" }
   ];
   function xpInfo() {
-    const fromGames = SESSIONS.reduce((a, s) => a + (peek(s.id).best || 0) + ((peek(s.id).mission || {}).best || 0) + ((peek(s.id).agency || {}).best || 0) + ((peek(s.id).field || {}).best || 0), 0);
+    const fromGames = SESSIONS.reduce((a, s) => a + (peek(s.id).best || 0) + ((peek(s.id).mission || {}).best || 0) + ((peek(s.id).agency || {}).best || 0) + ((peek(s.id).field || {}).best || 0) + ((peek(s.id).factory || {}).best || 0) + ((peek(s.id).arcade || {}).best || 0) + ((peek(s.id).scroll || {}).best || 0), 0);
     const ach = unlockedIds().length;
     const xp = fromGames + ach * XP_PER_ACH;
     let li = 0;
@@ -480,6 +484,9 @@
       if (st.plays) return `<span class="chip chip--done">Played · best ${st.bestPct}%</span>`;
       if (s.agency && st.agency && st.agency.plays) return `<span class="chip chip--done">Played · ${esc(s.agency.name)}</span>`;
       if (s.field && st.field && st.field.plays) return `<span class="chip chip--done">Played · ${esc(s.field.name)}</span>`;
+      if (s.factory && st.factory && st.factory.plays) return `<span class="chip chip--done">Played · ${esc(s.factory.name)}</span>`;
+      if (s.arcade && st.arcade && Object.keys(st.arcade.games || {}).length) return `<span class="chip chip--done">Played · ${esc(s.arcade.name)}</span>`;
+      if (s.scroll && st.scroll && st.scroll.plays) return `<span class="chip chip--done">Played · ${esc(s.scroll.name)}</span>`;
       return `<span class="chip chip--live">Open now</span>`;
     }
     return `<span class="chip chip--wait">Awaiting materials</span>`;
@@ -824,6 +831,9 @@
     if (b.special === "glossary") h += glossary(s);
     if (b.special === "twocopies") h += twoCopies();
     if (b.special && b.special.indexOf("dig-") === 0) h += digLearn(b.special, s);
+    if (b.special && b.special.indexOf("cf-") === 0) h += cfLearn(b.special, s);
+    if (b.special && b.special.indexOf("al-") === 0) h += alLearn(b.special, s);
+    if (b.special && b.special.indexOf("bf-") === 0) h += bfLearn(b.special, s);
     if (b.items) {
       const tag = b.ordered ? "ol" : "ul";
       h += `<${tag} class="defs ${b.ordered ? "defs--steps" : ""}">${b.items
@@ -885,7 +895,7 @@
         <div class="s-hero__facts mono">
           <span><b>Topics</b>${s.topics.map(esc).join(" / ")}</span>
           <span><b>Presenters listed</b>${s.presenters.map(esc).join(", ")}</span>
-          <span><b>Game</b>${esc(s.mode || "BUILD MODE")}: ${s.mission ? `${esc(s.mission.name)} mission + ` : ""}${s.agency ? `${esc(s.agency.name)} + ` : ""}${s.field ? `${esc(s.field.name)} + ` : ""}${challengesOf(s).length}-challenge drill</span>
+          <span><b>Game</b>${esc(s.mode || "BUILD MODE")}: ${s.mission ? `${esc(s.mission.name)} mission + ` : ""}${s.agency ? `${esc(s.agency.name)} + ` : ""}${s.field ? `${esc(s.field.name)} + ` : ""}${s.factory ? `${esc(s.factory.name)} + ` : ""}${s.arcade ? `${esc(s.arcade.name)} (${s.arcade.games.length} games) + ` : ""}${s.scroll ? `${esc(s.scroll.name)} (${s.scroll.levels.length} levels) + ` : ""}${challengesOf(s).length}-challenge drill</span>
         </div>
       </div>
     </section>
@@ -895,7 +905,7 @@
         <span class="tabs__stat mono">${tabStat(s)}</span>
       </nav>
     </div>
-    <div id="session-body">${tab === "play" && s.mission ? missionShell(s) : tab === "play" && s.agency ? agencyShell(s) : tab === "play" && s.field ? fieldShell(s) : tab === "play" || tab === "drill" ? gameShell(s) : learnBody(s)}</div>`;
+    <div id="session-body">${tab === "play" && s.mission ? missionShell(s) : tab === "play" && s.agency ? agencyShell(s) : tab === "play" && s.field ? fieldShell(s) : tab === "play" && s.factory ? factoryShell(s) : tab === "play" && s.arcade ? arcadeShell(s) : tab === "play" && s.scroll ? scrollShell(s) : tab === "play" || tab === "drill" ? gameShell(s) : learnBody(s)}</div>`;
   }
 
   function learnBody(s) {
@@ -1010,6 +1020,9 @@
         ${s.mission ? `<p class="mono gi__alt">Part of ${esc(s.mode || "BUILD MODE")} · <a class="link" href="#${s.id}-play">The main game is the ${esc(s.mission.name)} mission</a></p>` : ""}
         ${s.agency ? `<p class="mono gi__alt">Part of ${esc(s.mode || "AGENCY MODE")} · <a class="link" href="#${s.id}-play">The main game is ${esc(s.agency.name)}</a></p>` : ""}
         ${s.field ? `<p class="mono gi__alt">Part of ${esc(s.mode || "FIELD MODE")} · <a class="link" href="#${s.id}-play">The main game is ${esc(s.field.name)}</a></p>` : ""}
+        ${s.factory ? `<p class="mono gi__alt">Part of ${esc(s.mode || "SCALE MODE")} · <a class="link" href="#${s.id}-play">The main game is ${esc(s.factory.name)}</a></p>` : ""}
+        ${s.arcade ? `<p class="mono gi__alt">Part of ${esc(s.mode || "SIGNAL MODE")} · <a class="link" href="#${s.id}-play">The main game is ${esc(s.arcade.name)}</a></p>` : ""}
+        ${s.scroll ? `<p class="mono gi__alt">Part of ${esc(s.mode || "SCROLL MODE")} · <a class="link" href="#${s.id}-play">The main game is ${esc(s.scroll.name)}</a></p>` : ""}
         <ol class="gi__ladder">${s.game.stages.map((x, i) => `
           <li style="--i:${i}"><button class="gi__go" data-action="goto-stage" data-si="${i}" aria-label="Open ${esc(x.label)}: ${esc(x.title)}"><span class="mono">${esc(x.label)}</span><b>${esc(x.title)}</b><small class="mono">${x.challenges.length} × ${x.points}</small></button></li>`).join("")}
         </ol>
@@ -1472,6 +1485,9 @@
     if (ms && ms.plays) bits.push(`${s.mission.name}: ${mRating(s, ms.bestFirst).name}`);
     if (s.agency && st.agency && st.agency.plays) bits.push(`${s.agency.name}: ${aRating(s, st.agency.bestFirst).name}`);
     if (s.field && st.field && st.field.plays) bits.push(`${s.field.name}: ${fRank(s, st.field.bestPct).name}`);
+    if (s.factory && st.factory && st.factory.plays) bits.push(`${s.factory.name}: ${cfRank(s, st.factory.bestPct).name}`);
+    if (s.arcade && st.arcade && Object.keys(st.arcade.games || {}).length) bits.push(`${s.arcade.name}: ${s.arcade.games.filter((g) => (st.arcade.games[g.id] || {}).plays).length}/${s.arcade.games.length} games`);
+    if (s.scroll && st.scroll && st.scroll.plays) bits.push(`${s.scroll.name}: ${bfRank(s, st.scroll.bestPct || 0).name}`);
     if (st.plays) bits.push(`Drill best ${fmt(st.best)} pts · ${st.bestPct}%`);
     return bits.join(" · ") || "Not played yet";
   }
@@ -4298,9 +4314,9 @@
         <div class="dig-land__cards">${L.cards.map((c, i) => `<div class="dig-land__card"><span class="mono">${pad(i + 1)} · ${esc(c.k)}</span><h2>${esc(c.h)}</h2><p>${esc(c.p)}</p></div>`).join("")}</div>
         <div class="dig-land__modes">
           <button class="dig-mode dig-mode--learn" data-action="revisit" data-ch="0"><span class="mono">Mode 01</span><b>${esc(L.learn.h)}</b><span>${esc(L.learn.p)}</span><em class="mono">Start reading ↓</em></button>
-          <a class="dig-mode dig-mode--play" href="#${s.id}-play"><span class="mono">Mode 02</span><b>${esc(L.play.h)}</b><span>${esc(L.play.p)}</span><em class="mono">Open the case →</em></a>
+          <a class="dig-mode dig-mode--play" href="#${s.id}-play"><span class="mono">Mode 02</span><b>${esc(L.play.h)}</b><span>${esc(L.play.p)}</span><em class="mono">${esc(L.playCta || "Open the case →")}</em></a>
         </div>
-        <details class="dig-land__notes"><summary class="mono">${s.takeaways.length} field notes to take away</summary><ol>${s.takeaways.map((t) => `<li>${esc(t)}</li>`).join("")}</ol></details>
+        <details class="dig-land__notes"><summary class="mono">${s.takeaways.length} ${esc(L.notesLabel || "field notes to take away")}</summary><ol>${s.takeaways.map((t) => `<li>${esc(t)}</li>`).join("")}</ol></details>${L.showObjectives ? `<details class="dig-land__notes"><summary class="mono">${esc(L.objectivesLabel || "After this session you can")}</summary><ul>${s.objectives.map((t) => `<li>${esc(t)}</li>`).join("")}</ul></details>` : ""}
       </div>
     </section>`;
   }
@@ -4457,15 +4473,2543 @@
   });
 
 
+  /* ---------- SCALE MODE: THE CREATIVE FACTORY (Session 04) ----------
+     A separate game type for sessions with a `factory` block. Own state (K), own
+     actions (k-*), saved to stat(id).factory, stat(id).factoryRun and stat(id).factoryLast.
+     The player's own ad (cfg) is the master template: every variant, format and
+     market version below is rendered from it by cfAd(). PULSE AUDIO, its prices,
+     markets, requests and performance numbers are fictional. Sound reuses the
+     FIELD MODE effects (SFX): event-triggered only, nothing loops. */
+  let K = null;
+  const KV = 1;
+  let cfUid = 0;
+
+  /* ---- original product illustrations (inline SVG, no external images) ---- */
+  function cfProduct(id, bg) {
+    const u = "cf" + (++cfUid);
+    const dark = !["charcoal", "cobalt"].includes(bg);
+    const body = dark ? ["#3a3b41", "#1d1e22"] : ["#ffffff", "#d9d3c6"];
+    const trim = dark ? "#55565d" : "#efe9dd";
+    const accent = bg === "pink" ? "#405CFF" : "#FF72B6";
+    const glow = bg === "mint" ? "#ffffff" : bg === "ivory" ? "#FF72B6" : "#64DCC0";
+    const defs = `<defs>
+      <linearGradient id="${u}b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${body[0]}"/><stop offset="1" stop-color="${body[1]}"/></linearGradient>
+      <linearGradient id="${u}h" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+      <radialGradient id="${u}g" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="${glow}" stop-opacity=".55"/><stop offset="1" stop-color="${glow}" stop-opacity="0"/></radialGradient>
+    </defs>`;
+    const shadow = `<ellipse cx="100" cy="184" rx="58" ry="7" fill="#000" opacity=".22"/>`;
+    const halo = `<circle cx="100" cy="100" r="92" fill="url(#${u}g)"/>`;
+    let art = "";
+    if (id === "max") {
+      art = `
+        <path d="M44 104 C44 40 156 40 156 104" fill="none" stroke="url(#${u}b)" stroke-width="13" stroke-linecap="round"/>
+        <path d="M50 96 C54 52 146 52 150 96" fill="none" stroke="${trim}" stroke-width="4" stroke-linecap="round" opacity=".9"/>
+        <path d="M58 70 C70 52 130 52 142 70" fill="none" stroke="url(#${u}h)" stroke-width="5" stroke-linecap="round"/>
+        <rect x="36" y="94" width="14" height="26" rx="6" fill="${trim}"/>
+        <rect x="150" y="94" width="14" height="26" rx="6" fill="${trim}"/>
+        <rect x="22" y="108" width="44" height="66" rx="20" fill="url(#${u}b)"/>
+        <rect x="134" y="108" width="44" height="66" rx="20" fill="url(#${u}b)"/>
+        <rect x="56" y="114" width="14" height="54" rx="7" fill="${dark ? "#121316" : "#cfc8b9"}"/>
+        <rect x="130" y="114" width="14" height="54" rx="7" fill="${dark ? "#121316" : "#cfc8b9"}"/>
+        <rect x="27" y="114" width="8" height="40" rx="4" fill="url(#${u}h)"/>
+        <rect x="139" y="114" width="8" height="40" rx="4" fill="url(#${u}h)"/>
+        <circle cx="44" cy="141" r="9" fill="none" stroke="${accent}" stroke-width="3"/>
+        <circle cx="156" cy="141" r="9" fill="none" stroke="${accent}" stroke-width="3"/>`;
+    } else if (id === "buds") {
+      art = `
+        <path d="M46 110 h108 v40 a26 26 0 0 1 -26 26 h-56 a26 26 0 0 1 -26 -26 z" fill="url(#${u}b)"/>
+        <path d="M46 104 a26 26 0 0 1 26 -26 h56 a26 26 0 0 1 26 26 v4 h-108 z" fill="url(#${u}b)" transform="rotate(-16 46 106)"/>
+        <rect x="50" y="110" width="100" height="10" rx="3" fill="${dark ? "#121316" : "#cfc8b9"}"/>
+        <rect x="56" y="124" width="10" height="34" rx="5" fill="url(#${u}h)"/>
+        <circle cx="100" cy="164" r="3" fill="${accent}"/>
+        <g transform="translate(70 70) rotate(-8)">
+          <ellipse cx="0" cy="18" rx="15" ry="13" fill="${trim}"/><rect x="-6" y="22" width="12" height="34" rx="6" fill="${trim}"/>
+          <ellipse cx="-4" cy="14" rx="6" ry="4" fill="#fff" opacity=".6"/><circle cx="0" cy="18" r="4" fill="${accent}"/>
+        </g>
+        <g transform="translate(128 70) rotate(8)">
+          <ellipse cx="0" cy="18" rx="15" ry="13" fill="${trim}"/><rect x="-6" y="22" width="12" height="34" rx="6" fill="${trim}"/>
+          <ellipse cx="-4" cy="14" rx="6" ry="4" fill="#fff" opacity=".6"/><circle cx="0" cy="18" r="4" fill="${accent}"/>
+        </g>`;
+    } else {
+      let dots = "";
+      for (let r = 0; r < 6; r++) for (let c = 0; c < 9; c++) dots += `<circle cx="${52 + c * 12 + (r % 2) * 6}" cy="${82 + r * 12}" r="2.6" fill="${dark ? "#0f1013" : "#b9b1a1"}"/>`;
+      art = `
+        <path d="M58 62 C58 34 142 34 142 62" fill="none" stroke="${accent}" stroke-width="7" stroke-linecap="round"/>
+        <rect x="34" y="60" width="132" height="104" rx="34" fill="url(#${u}b)"/>
+        <rect x="42" y="70" width="116" height="84" rx="26" fill="${dark ? "#2a2b30" : "#ece6da"}"/>
+        ${dots}
+        <rect x="42" y="70" width="116" height="24" rx="12" fill="url(#${u}h)"/>
+        <rect x="24" y="80" width="12" height="64" rx="6" fill="${trim}"/>
+        <rect x="164" y="80" width="12" height="64" rx="6" fill="${trim}"/>
+        <rect x="86" y="146" width="28" height="6" rx="3" fill="${accent}"/>`;
+    }
+    return `<svg class="cf-prod__svg" viewBox="0 0 200 200" role="img" aria-label="Illustration of the product">${defs}${halo}${shadow}${art}</svg>`;
+  }
+
+  /* ---- the ad: one renderer for the master, every format and every market ---- */
+  const cfF = (s) => s.factory;
+  const cfMoney = (cur, n) => cur === "¥" ? `¥${fmt(n)}` : `${cur}${fmt(n)}`;
+  function cfRow(s, view, feed) {
+    const fd = cfF(s), m = fd.markets.find((x) => x.id === view) || fd.markets[0];
+    const f = (feed && feed[m.id]) || {};
+    return { m, price: f.price, offer: f.offer || "none", stock: f.stock == null ? m.stock : f.stock };
+  }
+  function cfAd(s, cfg, o = {}) {
+    const fd = cfF(s), fmtId = o.fmt || "square", p = fd.products.find((x) => x.id === cfg.product) || fd.products[0];
+    const view = o.view || "sg", row = cfRow(s, view, o.feed);
+    const base = p.price[view];
+    const price = row.price == null || row.price === "" ? base : Number(row.price);
+    const offer = fd.offers.find((x) => x.id === row.offer) || fd.offers[0];
+    const hold = Number(row.stock) <= 0;
+    const cta = row.m.cta || cfg.cta;
+    const head = (cfg.headline || "").trim() || "Hear everything.";
+    const hl = o.highlight || [];
+    /* shrink the headline when its longest word wouldn't fit the layout's column (never breaks a word) */
+    const CAP = { square: { hero: 15, split: 7.5, poster: 9.5 }, story: { hero: 11, split: 12, poster: 7.5 }, wide: { hero: 14, split: 12, poster: 11 } };
+    const longest = Math.max(4, ...head.split(/\s+/).map((w) => w.length));
+    const fit = Math.min(1, ((CAP[fmtId] || CAP.square)[cfg.layout] || 12) / longest).toFixed(3);
+    const hi = (k) => (hl.includes(k) ? " is-hi" : "");
+    return `<div class="cf-ad cf-ad--${fmtId} cf-ad--${esc(cfg.layout)} cf-bg--${esc(cfg.bg)}${o.size ? " cf-ad--" + o.size : ""}${hold ? " is-hold" : ""}" role="img" aria-label="Ad for ${esc(p.name)}: ${esc(head)} ${cfMoney(row.m.cur, price)}${hold ? ", on hold" : ""}">
+      <div class="cf-ad__in">
+        <span class="cf-ad__logo${hi("logo")}"><i></i>PULSE<b>AUDIO</b></span>
+        <h4 class="cf-ad__head${hi("headline")}" style="--fit:${fit}">${esc(head)}</h4>
+        <div class="cf-ad__prod${hi("product")}">${cfProduct(p.id, cfg.bg)}${offer.badge ? `<span class="cf-ad__badge${hi("offer")}">${esc(offer.badge)}</span>` : ""}</div>
+        <div class="cf-ad__info">
+          <p class="cf-ad__name">${esc(p.name)} <span>${esc(p.kind)}</span></p>
+          <p class="cf-ad__price${hi("price")}">${price < base ? `<s>${cfMoney(row.m.cur, base)}</s>` : ""}<b>${cfMoney(row.m.cur, price)}</b></p>
+          <span class="cf-ad__cta${hi("cta")}">${esc(cta)} →</span>
+          <p class="cf-ad__line${hi("market")}">${esc(row.m.line)}</p>
+        </div>
+        <p class="cf-ad__legal">Fictional brand · ${esc(row.m.name)}</p>
+      </div>
+      ${hold ? `<div class="cf-ad__hold${hi("stock")}"><b>On hold</b><span>until stock is refilled</span></div>` : ""}
+    </div>`;
+  }
+
+  /* ---- state ---- */
+  function cfFeed(s) {
+    const fd = cfF(s), p = fd.products[0], o = {};
+    fd.markets.forEach((m) => { o[m.id] = { price: "", offer: "none", stock: m.stock }; });
+    return o;
+  }
+  function newFactory(s) {
+    const fd = cfF(s);
+    K = {
+      v: KV, sid: s.id, phase: "intro", si: 0, started: false,
+      s1: { sc: Object.fromEntries(fd.scenarios.map((x) => [x.id, { pick: null, tried: [], earned: 0, solved: false }])), step: 0, tl: { earned: 0, done: false }, tq: { tried: [], earned: 0, solved: false } },
+      cfg: { product: fd.products[0].id, bg: fd.backgrounds[0].id, headline: fd.headlines[0], layout: fd.layouts[0].id, cta: fd.ctas[0] },
+      made: { earned: 0, solved: false },
+      s3: { layers: Object.fromEntries(fd.layers.map((l) => [l.id, "lock"])), lay: { tries: 0, partial: null, earned: 0, solved: false }, feed: cfFeed(s), fmt: "square", view: "sg", req: {}, gen: false, genEarned: 0 },
+      s4: { d1: { tried: [], earned: 0, solved: false }, d2: { tried: [], earned: 0, solved: false, v: null, ran: false, runEarned: 0 }, d3: { tried: [], earned: 0, solved: false } },
+      fb: null, summary: null, last: peek(s.id).factoryLast || null, resume: cfSaved(s), lastSi: null, celebrate: null, viewLast: false, fresh: []
+    };
+  }
+  function cfSaved(s) { const r = peek(s.id).factoryRun; return r && r.v === KV && r.cfg && r.s3 ? r : null; }
+  function cfSave() {
+    if (!K || !K.started) return;
+    const st = stat(K.sid);
+    if (K.summary) { if (st.factoryRun) { delete st.factoryRun; save(); } return; }
+    st.factoryRun = { v: KV, si: K.si, s1: K.s1, cfg: K.cfg, made: K.made, s3: K.s3, s4: K.s4, at: new Date().toISOString() };
+    save();
+  }
+  function cfResume(s) {
+    const r = K.resume; if (!r) return;
+    Object.assign(K, { si: r.si || 0, s1: r.s1, cfg: r.cfg, made: r.made, s3: r.s3, s4: r.s4, started: true, phase: "stage", resume: null });
+    if (!cfOpen(s, K.si)) K.si = cfNext(s);
+  }
+  const cfStageDone = (s, i) => {
+    const fd = cfF(s);
+    if (i === 0) return fd.scenarios.every((x) => K.s1.sc[x.id].solved) && K.s1.tl.done && K.s1.tq.solved;
+    if (i === 1) return K.made.solved;
+    if (i === 2) return K.s3.lay.solved && fd.requests.every((r) => K.s3.req[r.id]) && K.s3.gen;
+    return K.s4.d1.solved && K.s4.d2.solved && K.s4.d2.ran && K.s4.d3.solved;
+  };
+  const cfOpen = (s, i) => cfF(s).stages.slice(0, i).every((x, j) => cfStageDone(s, j));
+  const cfNext = (s) => { const i = cfF(s).stages.findIndex((x, j) => !cfStageDone(s, j)); return i < 0 ? cfF(s).stages.length - 1 : i; };
+  const cfAll = (s) => cfF(s).stages.every((x, j) => cfStageDone(s, j));
+  function cfStageXP(s, i) {
+    if (i === 0) return Object.values(K.s1.sc).reduce((a, x) => a + x.earned, 0) + K.s1.tl.earned + K.s1.tq.earned;
+    if (i === 1) return K.made.earned;
+    if (i === 2) return K.s3.lay.earned + cfF(s).requests.reduce((a, r) => a + (K.s3.req[r.id] ? r.pts : 0), 0) + K.s3.genEarned;
+    return K.s4.d1.earned + K.s4.d2.earned + K.s4.d2.runEarned + K.s4.d3.earned;
+  }
+  const cfScore = (s) => [0, 1, 2, 3].reduce((a, i) => a + cfStageXP(s, i), 0);
+  const cfRank = (s, pct) => cfF(s).ranks.find((r) => pct >= r.min) || cfF(s).ranks[cfF(s).ranks.length - 1];
+
+  function kFlag(s, name) {
+    const st = stat(s.id);
+    st.factory = Object.assign({ plays: 0, best: 0, bestPct: 0, runs: [], flags: {} }, st.factory || {});
+    st.factory.flags = st.factory.flags || {};
+    if (st.factory.flags[name]) return;
+    const before = unlockedIds();
+    st.factory.flags[name] = true; save();
+    const fresh = allAchievements().filter((x) => x.check() && !before.includes(x.id));
+    if (fresh.length) { announce(`Achievement unlocked: ${fresh[0].name}`); toast(`Unlocked: ${fresh[0].name} · +${XP_PER_ACH} XP`); }
+    updateHeaderStat();
+  }
+
+  /* ---- variants built from the player's own master ---- */
+  function cfAlt(s, cfg, v) {
+    const fd = cfF(s), c = Object.assign({}, cfg);
+    const next = (list, cur) => list[(list.indexOf(cur) + 1) % list.length];
+    if (v === "headline" || v === "both") c.headline = fd.headlines.includes(cfg.headline) ? next(fd.headlines, cfg.headline) : fd.headlines[0];
+    if (v === "cta" || v === "both") c.cta = next(fd.ctas, cfg.cta);
+    if (v === "bg") c.bg = next(fd.backgrounds.map((b) => b.id), cfg.bg);
+    return c;
+  }
+  function cfHash(str) { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0) / 4294967295; }
+  function cfTestResult(s) {
+    const v = K.s4.d2.v, seed = cfHash(JSON.stringify(K.cfg) + v);
+    const imp = 50000, aClicks = 750, lift = Math.round((seed * 0.3 - 0.1) * 100) / 100;
+    const cClicks = Math.round(aClicks * (1 + lift));
+    return { imp, aClicks, cClicks, aCtr: aClicks / imp, cCtr: cClicks / imp, lift, win: cClicks > aClicks ? "c" : cClicks < aClicks ? "a" : "tie" };
+  }
+  const pct2 = (v) => `${(v * 100).toFixed(2)}%`;
+
+  /* ---- shell ---- */
+  function factoryShell(s) {
+    if (!K || K.sid !== s.id) newFactory(s);
+    return `<section class="game game--factory" aria-labelledby="game-h" data-session="${esc(s.id)}" data-phase="${K.phase}">
+      <div class="wrap game__wrap"><div class="game__frame cf-frame" id="game">${cfInner(s)}</div></div>
+    </section>`;
+  }
+  function cfInner(s) {
+    const h = K.phase === "intro" ? cfIntro(s) : K.phase === "done" ? cfDone(s, K.summary) : cfBoard(s);
+    K.fresh = [];
+    return h;
+  }
+  const cfSnd = () => `<button class="cf-snd mono${SFX.on ? " is-on" : ""}" data-action="k-sound" data-fk="ksound" aria-pressed="${SFX.on}" aria-label="Sound effects ${SFX.on ? "on" : "off"}"><i aria-hidden="true"></i>Sound ${SFX.on ? "on" : "off"}</button>`;
+
+  function cfIntro(s) {
+    const fd = cfF(s), st = peek(s.id).factory;
+    const demo = { product: "max", bg: "pink", headline: "One idea.", layout: "hero", cta: "Shop now" };
+    return `<div class="cf-intro">
+      <div class="cf-intro__copy">
+        <p class="mono cf-k">Session ${esc(s.number)} · ${esc(s.mode)} · you are the ${esc(fd.role.toLowerCase())}</p>
+        <h2 id="game-h" class="cf-intro__title" tabindex="-1">The Creative<br>Factory</h2>
+        <p class="cf-intro__tag">${esc(fd.tagline)}</p>
+        <ol class="cf-flow mono" aria-label="How it plays"><li>Learn</li><li>Create</li><li>Scale</li><li>Optimise</li></ol>
+        <div class="actions">
+          ${K.resume ? `<button class="btn btn--pink btn--big" data-action="k-resume" data-fk="kresume">Resume · stage ${pad(Math.min((K.resume.si || 0) + 1, 4))}</button><button class="btn btn--ghost" data-action="k-start" data-fk="kstart">Start over</button>`
+            : `<button class="btn btn--pink btn--big" data-action="k-start" data-fk="kstart">${st && st.plays ? "Start a new campaign" : "Switch the factory on"}</button>`}
+          ${K.last ? `<button class="btn btn--ghost" data-action="k-last" data-fk="klast">Your last campaign</button>` : ""}
+        </div>
+        <div class="cf-snd-row">${cfSnd()}<span class="mono">Short effects on your actions only. No music.</span></div>
+        ${st && st.plays ? `<p class="mono cf-best">Best: ${esc(cfRank(s, st.bestPct).name)} · ${fmt(st.best)} / ${fmt(fd.max)} XP</p>` : ""}
+      </div>
+      <div class="cf-machine" aria-hidden="true">
+        <div class="cf-machine__hopper mono">1 idea in</div>
+        <div class="cf-machine__body"><span class="cf-machine__lamp"></span><span class="cf-machine__lamp"></span><span class="cf-machine__lamp"></span><b class="mono">PULSE · PRESS</b></div>
+        <div class="cf-belt">${["square", "story", "wide", "square"].map((f, i) => `<div class="cf-belt__item" style="--i:${i}">${cfAd(s, Object.assign({}, demo, { bg: ["pink", "cobalt", "mint", "charcoal"][i], layout: ["hero", "split", "poster", "hero"][i] }), { fmt: f, size: "xs", view: ["sg", "jp", "my", "sg"][i] })}</div>`).join("")}</div>
+      </div>
+      <ol class="cf-route">${fd.stages.map((x) => `<li><span class="mono">${x.code} · ${esc(x.machine)}</span><b>${esc(x.name)}</b></li>`).join("")}</ol>
+      <p class="cf-sim"><span class="mono">Simulated, not real data</span>${esc(fd.simNote)}</p>
+      <p class="mono cf-alt"><a class="link" href="#${s.id}-drill">Or the concept drill · ${challengesOf(s).length} quick challenges</a></p>
+    </div>`;
+  }
+
+  function cfBoard(s) {
+    const fd = cfF(s), i = K.si, x = fd.stages[i], score = cfScore(s), done = cfStageDone(s, i);
+    const enter = K.lastSi !== i; K.lastSi = i;
+    const body = [cfS1, cfS2, cfS3, cfS4][i](s);
+    return `<div class="cf-board">
+      <header class="cf-hud">
+        <ol class="cf-steps" aria-label="Factory line">${fd.stages.map((y, j) => {
+          const stt = cfStageDone(s, j) ? "done" : cfOpen(s, j) ? "open" : "locked";
+          return `<li class="is-${stt}${j === i ? " now" : ""}"><button data-action="k-go" data-i="${j}" data-fk="kgo${j}" ${stt === "locked" ? 'aria-disabled="true"' : ""}${j === i ? ' aria-current="step"' : ""}><span class="mono">${y.code} · ${esc(y.machine)}</span><b>${esc(y.name)}</b></button></li>`;
+        }).join("")}</ol>
+        <div class="cf-hud__stats mono"><span><b>${fmt(score)}</b> / ${fmt(fd.max)} XP</span>${cfSnd()}</div>
+      </header>
+      <section class="cf-work${enter ? " is-enter" : ""}" aria-labelledby="game-h">
+        <div class="cf-stagehead">
+          <p class="mono cf-k">Stage ${x.code} · ${esc(x.machine)}</p>
+          <h2 id="game-h" tabindex="-1">${esc(x.name)}</h2>
+          <p class="cf-stagehead__intro">${esc(x.intro)}</p>
+        </div>
+        ${body}
+        ${done ? cfFiled(s, i) : ""}
+      </section>
+    </div>`;
+  }
+  function cfFiled(s, i) {
+    const fd = cfF(s), last = i === fd.stages.length - 1, pop = K.celebrate === i; K.celebrate = null;
+    const next = fd.stages[i + 1];
+    return `<div class="cf-filed${pop ? " is-pop" : ""}" role="status">
+      <span class="cf-filed__stamp mono" aria-hidden="true">${last ? "Online" : "Done"}</span>
+      <p><b>Stage ${fd.stages[i].code} complete.</b> <span class="mono">+${fmt(cfStageXP(s, i))} of ${fmt(fd.stages[i].pts)} XP</span></p>
+      <div class="actions">${last ? `<button class="btn btn--pink btn--big" data-action="k-finish" data-fk="kfinish">Reveal the campaign</button>` : `<button class="btn btn--pink" data-action="k-go" data-i="${i + 1}" data-fk="knext">Next: ${esc(next.name)} →</button>`}</div>
+    </div>`;
+  }
+  const cfFb = () => K.fb ? `<p class="cf-fb cf-fb--${K.fb.ok ? "ok" : K.fb.warn ? "warn" : "bad"}" role="status"><span class="mono">${K.fb.ok ? "Nice" : K.fb.warn ? "Note" : "Not quite"}</span>${esc(K.fb.text)}</p>` : "";
+  function cfChoice(name, q, opts, st, key) {
+    return `<div class="cf-q"><p class="cf-q__q">${esc(q)}</p><div class="cf-q__opts">${opts.map((o) => {
+      const right = st.solved && o.ok, tried = st.tried.includes(o.id) && !o.ok;
+      return st.solved ? `<div class="cf-opt${right ? " is-right" : ""}${tried ? " is-tried" : ""}">${esc(o.t)}</div>`
+        : `<button class="cf-opt${tried ? " is-tried" : ""}" data-action="k-choose" data-q="${key}" data-o="${o.id}" data-fk="o-${key}-${o.id}">${esc(o.t)}</button>`;
+    }).join("")}</div>${st.solved ? `<p class="cf-q__why mono">${esc(opts.find((o) => o.ok).why)}</p>` : ""}</div>`;
+  }
+
+  /* stage 01 · back to the future */
+  function cfS1(s) {
+    const fd = cfF(s), tl = fd.timeline, step = K.s1.step, cur = tl.steps[step];
+    const scDone = fd.scenarios.every((x) => K.s1.sc[x.id].solved);
+    return `<div class="cf-s1">
+      <div class="cf-cards">${fd.scenarios.map((x, n) => `<div class="cf-card${K.s1.sc[x.id].solved ? " is-solved" : ""}"><p class="mono cf-k">Scenario ${n + 1} · the speaker's view</p>${cfChoice(x.id, x.q, x.options, K.s1.sc[x.id], "sc-" + x.id)}</div>`).join("")}</div>
+      ${scDone ? `<div class="cf-tm">
+        <p class="mono cf-k">The time machine · from the slide "What if I start my own business?"</p>
+        <ol class="cf-tm__line">${tl.steps.map((y, j) => `<li class="${j <= step ? "is-past" : ""}${j === step ? " is-now" : ""}"><span class="mono">${esc(y.when)}</span><b>${esc(y.what)}</b></li>`).join("")}</ol>
+        <div class="cf-tm__row">
+          <div class="cf-tm__note"><b>${esc(cur.when)} · ${esc(cur.what)}</b><span>${esc(cur.note)}</span></div>
+          <div class="cf-bank${cur.cash ? " is-paid" : ""}"><span class="mono">Bank balance</span><b>${cur.cash ? "+$100,000" : "$0"}</b></div>
+        </div>
+        ${K.s1.tl.done ? "" : `<div class="actions"><button class="btn btn--ivory" data-action="k-tick" data-fk="ktick">Advance the clock ▸ ${esc(tl.steps[Math.min(step + 1, 3)].when)}</button></div>`}
+        ${K.s1.tl.done ? cfChoice("tq", tl.q, tl.options, K.s1.tq, "tq") : ""}
+      </div>` : ""}
+      ${cfFb()}
+    </div>`;
+  }
+
+  /* stage 02 · make it */
+  function cfS2(s) {
+    const fd = cfF(s), c = K.cfg, dis = K.made.solved ? "disabled" : "";
+    const opt = (key, list, cur, label) => `<div class="cf-ctl"><p class="mono">${label}</p><div class="cf-seg">${list.map((x) => {
+      const id = x.id || x, nm = x.name || x;
+      return `<button class="cf-seg__b${cur === id ? " is-on" : ""}${key === "bg" ? " cf-sw cf-bg--" + id : ""}" data-action="k-set" data-k="${key}" data-v="${esc(id)}" data-fk="set-${key}-${esc(id)}" aria-pressed="${cur === id}" ${dis}>${key === "bg" ? `<i aria-hidden="true"></i><span>${esc(nm)}</span>` : esc(nm)}</button>`;
+    }).join("")}</div></div>`;
+    const custom = !fd.headlines.includes(c.headline);
+    return `<div class="cf-studio">
+      <div class="cf-studio__stage">
+        <div class="cf-screen"><div class="cf-screen__bar mono"><span>PREVIEW · Feed 1:1</span><span class="cf-rec">● LIVE</span></div>
+          <div class="cf-screen__ad" id="cf-master">${cfAd(s, c, { fmt: "square", size: "lg" })}</div>
+        </div>
+      </div>
+      <div class="cf-studio__ctl">
+        <div class="cf-ctl"><p class="mono">Product</p><div class="cf-prods">${fd.products.map((p) => `<button class="cf-prodb${c.product === p.id ? " is-on" : ""}" data-action="k-set" data-k="product" data-v="${p.id}" data-fk="set-product-${p.id}" aria-pressed="${c.product === p.id}" ${dis}>${cfProduct(p.id, "ivory")}<b>${esc(p.name)}</b><span>${esc(p.kind)}</span></button>`).join("")}</div></div>
+        ${opt("bg", fd.backgrounds, c.bg, "Background")}
+        <div class="cf-ctl"><p class="mono">Headline</p><div class="cf-seg">${fd.headlines.map((h) => `<button class="cf-seg__b${c.headline === h ? " is-on" : ""}" data-action="k-set" data-k="headline" data-v="${esc(h)}" data-fk="set-h-${fd.headlines.indexOf(h)}" aria-pressed="${c.headline === h}" ${dis}>${esc(h)}</button>`).join("")}</div>
+          <label class="cf-own"><span class="mono">Or write your own</span><input type="text" maxlength="${fd.headlineMax}" value="${custom ? esc(c.headline) : ""}" placeholder="Type a headline" data-ki="headline" data-fk="own-h" ${dis}></label></div>
+        ${opt("layout", fd.layouts, c.layout, "Layout")}
+        ${opt("cta", fd.ctas, c.cta, "Button")}
+        ${K.made.solved ? `<p class="cf-lockline mono">Locked · this is your master template</p>` : `<div class="actions"><button class="btn btn--pink btn--big" data-action="k-lock" data-fk="klock">Lock in my creative</button></div>`}
+      </div>
+      ${cfFb()}
+    </div>`;
+  }
+
+  /* stage 03 · multiply it */
+  function cfS3(s) {
+    const fd = cfF(s), S3 = K.s3;
+    if (!S3.lay.solved) {
+      return `<div class="cf-layers">
+        <div class="cf-screen cf-screen--sm"><div class="cf-screen__bar mono"><span>MASTER TEMPLATE</span></div><div class="cf-screen__ad">${cfAd(s, K.cfg, { fmt: "square", size: "md" })}</div></div>
+        <div class="cf-layers__ctl">
+          <p class="cf-q__q">Before the requests hit: which parts of your ad stay fixed, and which read from the data feed? Brand stays locked. Anything that changes by market or by week should be fed.</p>
+          <ul class="cf-layer-list">${fd.layers.map((l) => `<li><span>${esc(l.name)}</span><div class="cf-tog" role="group" aria-label="${esc(l.name)}">
+            <button class="${S3.layers[l.id] === "lock" ? "is-on" : ""}" data-action="k-layer" data-l="${l.id}" data-v="lock" data-fk="ly-${l.id}-lock" aria-pressed="${S3.layers[l.id] === "lock"}">🔒 Fixed</button>
+            <button class="${S3.layers[l.id] === "feed" ? "is-on is-feed" : ""}" data-action="k-layer" data-l="${l.id}" data-v="feed" data-fk="ly-${l.id}-feed" aria-pressed="${S3.layers[l.id] === "feed"}">⚡ Feed</button></div></li>`).join("")}</ul>
+          <div class="actions"><button class="btn btn--pink" data-action="k-layers" data-fk="klayers">Wire it up</button></div>
+          ${cfFb()}
+        </div>
+      </div>`;
+    }
+    const doneN = fd.requests.filter((r) => S3.req[r.id]).length;
+    return `<div class="cf-press">
+      <div class="cf-press__left">
+        <div class="cf-ctl"><p class="mono">Format</p><div class="cf-seg">${fd.formats.map((f) => `<button class="cf-seg__b${S3.fmt === f.id ? " is-on" : ""}" data-action="k-fmt" data-v="${f.id}" data-fk="fmt-${f.id}" aria-pressed="${S3.fmt === f.id}">${esc(f.name)}</button>`).join("")}</div></div>
+        <div class="cf-ctl"><p class="mono">Preview market</p><div class="cf-seg">${fd.markets.map((m) => `<button class="cf-seg__b${S3.view === m.id ? " is-on" : ""}" data-action="k-view" data-v="${m.id}" data-fk="view-${m.id}" aria-pressed="${S3.view === m.id}">${esc(m.name)}</button>`).join("")}</div></div>
+        <div class="cf-feed">
+          <p class="mono cf-k">Data feed · ${esc(fd.products.find((p) => p.id === K.cfg.product).name)} · simulated</p>
+          <table class="cf-feed__t"><thead><tr><th scope="col">Market</th><th scope="col">Price</th><th scope="col">Offer</th><th scope="col">Stock</th></tr></thead>
+          <tbody>${fd.markets.map((m) => { const f = S3.feed[m.id], base = fd.products.find((p) => p.id === K.cfg.product).price[m.id]; return `<tr class="${S3.view === m.id ? "is-view" : ""}"><th scope="row">${esc(m.name)}</th>
+            <td><label class="cf-cell"><span class="mono">${esc(m.cur)}</span><input type="number" min="0" step="1" inputmode="numeric" value="${f.price === "" ? base : esc(f.price)}" data-ki="price" data-m="${m.id}" data-fk="pr-${m.id}" aria-label="${esc(m.name)} price"></label></td>
+            <td><select data-ki="offer" data-m="${m.id}" data-fk="of-${m.id}" aria-label="${esc(m.name)} offer">${fd.offers.map((o) => `<option value="${o.id}"${f.offer === o.id ? " selected" : ""}>${esc(o.name)}</option>`).join("")}</select></td>
+            <td><input class="cf-stock" type="number" min="0" step="1" inputmode="numeric" value="${esc(f.stock)}" data-ki="stock" data-m="${m.id}" data-fk="st-${m.id}" aria-label="${esc(m.name)} stock"></td></tr>`; }).join("")}</tbody></table>
+        </div>
+      </div>
+      <div class="cf-press__right" id="cf-live">${cfLive(s)}</div>
+      ${S3.gen ? cfGrid(s) : `<div class="cf-run"><button class="btn btn--pink btn--big" data-action="k-run" data-fk="krun" ${doneN === fd.requests.length ? "" : "disabled"}>${doneN === fd.requests.length ? "Run the factory ▸" : `Run the factory · ${fd.requests.length - doneN} request${fd.requests.length - doneN === 1 ? "" : "s"} to go`}</button></div>`}
+    </div>`;
+  }
+  function cfLive(s) {
+    const fd = cfF(s), S3 = K.s3;
+    const fmtI = fd.formats.find((f) => f.id === S3.fmt);
+    const hl = K.fresh.filter((x) => x.indexOf("hl-") === 0).map((x) => x.slice(3));
+    return `<div class="cf-screen"><div class="cf-screen__bar mono"><span>${esc(fmtI.name)} · ${esc(fmtI.platform)} · ${esc(fd.markets.find((m) => m.id === S3.view).name)}</span><span class="cf-rec">● AUTO</span></div>
+      <div class="cf-screen__ad cf-screen__ad--${S3.fmt}">${cfAd(s, K.cfg, { fmt: S3.fmt, view: S3.view, feed: S3.feed, size: "md", highlight: hl })}</div></div>
+      <div class="cf-inbox"><p class="mono cf-k">Client inbox · ${fd.requests.filter((r) => S3.req[r.id]).length} / ${fd.requests.length} handled</p>
+        <ul>${fd.requests.map((r) => `<li class="${S3.req[r.id] ? "is-done" : ""}${K.fresh.includes("rq-" + r.id) ? " is-new" : ""}"><span class="mono">${esc(r.from)}${r.feed ? " · data" : " · format"}</span><b>${esc(r.text)}</b><em>${S3.req[r.id] ? esc(r.done) : esc(r.how)}</em></li>`).join("")}</ul>
+      </div>`;
+  }
+  function cfGrid(s, data) {
+    const fd = cfF(s), D = data || { cfg: K.cfg, feed: K.s3.feed };
+    return `<div class="cf-out"><p class="mono cf-k">Factory output · ${fd.markets.length * fd.formats.length} ads from 1 template</p>
+      <div class="cf-out__grid">${fd.markets.map((m, mi) => fd.formats.map((f, fi) => `<figure class="cf-out__item cf-out__item--${f.id}" style="--d:${mi * 3 + fi}">${cfAd(s, D.cfg, { fmt: f.id, view: m.id, feed: D.feed, size: "sm" })}<figcaption class="mono">${esc(m.name)} · ${esc(f.name)}</figcaption></figure>`).join("")).join("")}</div></div>`;
+  }
+
+  /* stage 04 · make it better */
+  function cfS4(s) {
+    const fd = cfF(s), T = fd.tests, S4 = K.s4, B = cfAlt(s, K.cfg, "both");
+    const row = (n, r) => `<tr><th scope="row">${n}</th><td>${fmt(r.imp)}</td><td>${fmt(r.clicks)}</td><td><b>${pct2(r.clicks / r.imp)}</b></td><td>${r.eng}%</td></tr>`;
+    let html = `<div class="cf-lab">
+      <div class="cf-ab">
+        <figure>${cfAd(s, K.cfg, { fmt: "square", size: "sm" })}<figcaption class="mono">A · your master</figcaption></figure>
+        <figure>${cfAd(s, B, { fmt: "square", size: "sm", highlight: ["headline", "cta"] })}<figcaption class="mono">B · new headline + new button</figcaption></figure>
+      </div>
+      <div class="cf-dash"><p class="mono cf-k">Campaign dashboard · simulated educational data</p>
+        <table class="cf-dash__t"><thead><tr><th scope="col">Variant</th><th scope="col">Impressions</th><th scope="col">Clicks</th><th scope="col">CTR</th><th scope="col">Engagement</th></tr></thead>
+        <tbody>${row("A", T.d1.a)}${row("B", T.d1.b)}</tbody></table>
+        ${S4.d1.solved ? "" : `<p class="cf-hint mono">Tip: CTR = clicks ÷ impressions.</p>`}
+      </div>
+      ${cfChoice("d1", T.d1.q, T.d1.options, S4.d1, "d1")}`;
+    if (S4.d1.solved) html += cfChoice("d2", T.d2.q, T.d2.options, S4.d2, "d2");
+    if (S4.d2.solved) {
+      html += `<div class="cf-test"><p class="cf-q__q">Pick the one thing to test against your master. Any choice is fair: it's what you want to learn.</p>
+        <div class="cf-seg">${T.d2.vars.map((v) => `<button class="cf-seg__b${S4.d2.v === v.id ? " is-on" : ""}" data-action="k-var" data-v="${v.id}" data-fk="var-${v.id}" aria-pressed="${S4.d2.v === v.id}" ${S4.d2.ran ? "disabled" : ""}>${esc(v.name)}</button>`).join("")}</div>
+        ${S4.d2.v ? `<div class="cf-ab cf-ab--test"><figure>${cfAd(s, K.cfg, { fmt: "square", size: "sm" })}<figcaption class="mono">A · control</figcaption></figure><figure>${cfAd(s, cfAlt(s, K.cfg, S4.d2.v), { fmt: "square", size: "sm", highlight: [S4.d2.v === "bg" ? "x" : S4.d2.v] })}<figcaption class="mono">C · ${esc(T.d2.vars.find((v) => v.id === S4.d2.v).name.toLowerCase())}</figcaption></figure></div>` : ""}
+        ${S4.d2.v && !S4.d2.ran ? `<div class="actions"><button class="btn btn--pink" data-action="k-test" data-fk="ktest">Run the A/B test ▸</button></div>` : ""}
+        ${S4.d2.ran ? cfTestOut(s) : ""}
+      </div>`;
+    }
+    if (S4.d2.ran) html += cfChoice("d3", T.d3.q, T.d3.options, S4.d3, "d3");
+    return html + cfFb() + `</div>`;
+  }
+  function cfTestOut(s) {
+    const r = cfTestResult(s);
+    const word = r.win === "c" ? "C edged ahead" : r.win === "a" ? "Your control held on" : "Dead heat";
+    return `<div class="cf-result${K.fresh.includes("test") ? " is-new" : ""}"><p class="mono cf-k">Test result · 50,000 impressions each · simulated</p>
+      <div class="cf-bars"><div><span class="mono">A</span><i style="--w:${(r.aCtr / Math.max(r.aCtr, r.cCtr)) * 100}%"></i><b class="mono">${pct2(r.aCtr)}</b></div><div><span class="mono">C</span><i style="--w:${(r.cCtr / Math.max(r.aCtr, r.cCtr)) * 100}%"></i><b class="mono">${pct2(r.cCtr)}</b></div></div>
+      <p><b>${word}.</b> Because only one thing changed, you know what drove it, for this simulated audience, this time. A different audience or week could flip it, which is why you keep testing.</p></div>`;
+  }
+
+  /* ---- finish and the gallery ---- */
+  function cfFinish(s) {
+    const fd = cfF(s), score = cfScore(s), pct = Math.round((score / fd.max) * 100), st = stat(s.id);
+    const before = unlockedIds();
+    const tr = K.s4.d2.v ? cfTestResult(s) : null;
+    const sum = {
+      v: KV, score, max: fd.max, pct, rank: cfRank(s, pct).name, at: new Date().toISOString(),
+      cfg: Object.assign({}, K.cfg), feed: JSON.parse(JSON.stringify(K.s3.feed)),
+      stages: fd.stages.map((x, i) => ({ code: x.code, name: x.name, got: cfStageXP(s, i), max: x.pts })),
+      test: tr ? { v: K.s4.d2.v, win: tr.win, a: tr.aCtr, c: tr.cCtr } : null,
+      reqs: fd.requests.length, feedReqs: fd.requests.filter((r) => r.feed).length
+    };
+    st.factory = Object.assign({ plays: 0, best: 0, bestPct: 0, runs: [], flags: {} }, st.factory || {});
+    st.factory.plays += 1;
+    st.factory.best = Math.max(st.factory.best || 0, score);
+    st.factory.bestPct = Math.max(st.factory.bestPct || 0, pct);
+    st.factory.runs = [{ at: sum.at, score, pct }].concat(st.factory.runs || []).slice(0, 8);
+    delete st.factoryRun;
+    save(); recordEarned();
+    sum.badges = allAchievements().filter((x) => x.check() && !before.includes(x.id)).map((x) => x.name);
+    st.factoryLast = sum; save();
+    K.summary = sum; K.last = sum; K.phase = "done"; K.viewLast = false;
+    updateHeaderStat();
+  }
+  function cfDone(s, sum) {
+    const fd = cfF(s), r = fd.ranks.find((x) => x.name === sum.rank) || cfRank(s, sum.pct);
+    const ach = s.achievements.filter((a) => a.rule.type.indexOf("factory") === 0), on = unlockedIds();
+    const D = { cfg: sum.cfg, feed: sum.feed };
+    const n = fd.markets.length * fd.formats.length;
+    const tv = sum.test ? fd.tests.d2.vars.find((v) => v.id === sum.test.v) : null;
+    const jp = fd.markets.find((m) => m.id === "jp"), my = fd.markets.find((m) => m.id === "my");
+    return `<div class="cf-done">
+      <div class="cf-online">
+        <div class="cf-online__belt" aria-hidden="true">${fd.formats.concat(fd.formats).map((f, i) => `<div class="cf-online__item" style="--i:${i}">${cfAd(s, D.cfg, { fmt: f.id, view: fd.markets[i % 3].id, feed: D.feed, size: "xs" })}</div>`).join("")}</div>
+        <p class="mono cf-k">Session ${esc(s.number)} · ${esc(fd.name)} · campaign complete</p>
+        <h2 id="game-h" tabindex="-1" class="cf-online__title">Factory online.</h2>
+        <p class="cf-online__tag">One idea went in. An entire campaign came out.</p>
+        <div class="cf-online__score"><b>${fmt(sum.score)}</b><span class="mono">/ ${fmt(sum.max)} XP · ${esc(sum.rank)}</span></div>
+        <p class="cf-online__line">${esc(r.line)}</p>
+        ${sum.badges && sum.badges.length ? `<p class="mono cf-online__badges">Unlocked this run: ${sum.badges.map(esc).join(" · ")}</p>` : ""}
+      </div>
+      <div class="cf-gal">
+        <figure class="cf-gal__master">${cfAd(s, D.cfg, { fmt: "square", size: "lg" })}<figcaption class="mono">Your master creative</figcaption></figure>
+        <div class="cf-gal__side">
+          <div class="cf-eff"><p class="mono cf-k">Production summary</p>
+            <ul>
+              <li><b>1</b><span>master template, built once</span></li>
+              <li><b>${n}</b><span>finished ads: ${fd.markets.length} markets × ${fd.formats.length} formats</span></li>
+              <li><b>${sum.reqs}</b><span>client requests: 1 format switch, ${sum.feedReqs} handled by editing data</span></li>
+              <li><b>0</b><span>ads redrawn by hand</span></li>
+            </ul>
+            <p class="cf-eff__note">For scale: Cape.io presented −70% manual work in ad production through automation. That's Cape.io's figure from the session, not a result of this game.</p>
+          </div>
+          ${tv ? `<div class="cf-eff"><p class="mono cf-k">Your A/B test · simulated</p><p>You tested <b>${esc(tv.name.toLowerCase())}</b>: ${sum.test.win === "c" ? "the new version edged ahead" : sum.test.win === "a" ? "your control held on" : "a dead heat"} (${pct2(sum.test.a)} vs ${pct2(sum.test.c)} CTR). One clean test, one clear lesson, then the template carries it everywhere.</p></div>` : ""}
+        </div>
+      </div>
+      <div class="cf-versions">
+        <figure>${cfAd(s, D.cfg, { fmt: "story", view: "sg", feed: D.feed, size: "sm" })}<figcaption class="mono">Story 9:16 · Singapore, price drop + weekend deal</figcaption></figure>
+        <figure>${cfAd(s, D.cfg, { fmt: "wide", view: "jp", feed: D.feed, size: "sm" })}<figcaption class="mono">Display · ${esc(jp.name)}, localised</figcaption></figure>
+        <figure>${cfAd(s, D.cfg, { fmt: "square", view: "my", feed: D.feed, size: "sm" })}<figcaption class="mono">Feed · ${esc(my.name)}, on hold until restock</figcaption></figure>
+      </div>
+      ${cfGrid(s, D)}
+      <div class="cf-score">
+        <table class="cf-table"><caption class="mono">XP by stage</caption><thead><tr><th scope="col">Stage</th><th scope="col">XP</th></tr></thead>
+          <tbody>${sum.stages.map((y) => `<tr><th scope="row"><span class="mono">${y.code}</span> ${esc(y.name)}</th><td><span class="cf-cell"><i style="width:${(y.got / y.max) * 100}%"></i></span><b>${fmt(y.got)}</b><small> / ${fmt(y.max)}</small></td></tr>`).join("")}</tbody></table>
+        <div class="cf-badges"><p class="mono cf-k">Achievements</p><ul>${ach.map((a) => `<li class="${on.includes(a.id) ? "is-on" : ""}"><b>${esc(a.name)}</b><span>${esc(a.desc)}</span></li>`).join("")}</ul></div>
+      </div>
+      <div class="cf-recap">${fd.recap.map((y) => `<div><b>${esc(y.title)}</b><p>${esc(y.text)}</p></div>`).join("")}</div>
+      <p class="cf-sim"><span class="mono">Simulated, not real data</span>${esc(fd.simNote)}</p>
+      <div class="actions cf-done__act">
+        ${K.viewLast ? `<button class="btn btn--ghost" data-action="k-intro" data-fk="kback">Back</button>` : ""}
+        <button class="btn btn--pink" data-action="k-replay" data-fk="kreplay">Run the factory again</button>
+        <a class="btn btn--ghost" href="#${s.id}">Back to Learn</a>
+        <a class="link mono" href="#${s.id}-drill">Try the concept drill</a>
+      </div>
+    </div>`;
+  }
+
+  /* ---- render ---- */
+  function cfRender(focusSel, top) {
+    const s = byId(K.sid), el = document.getElementById("game");
+    if (!el) return;
+    const arena = el.closest(".game"); if (arena) arena.dataset.phase = K.phase;
+    el.innerHTML = cfInner(s);
+    cfSave(); updateHeaderStat();
+    const tabs = document.querySelector(".tabs__stat"); if (tabs) tabs.textContent = tabStat(s);
+    const f = focusSel ? el.querySelector(focusSel) : null;
+    if (f) f.focus({ preventScroll: true });
+    if (top || !f) {
+      const h = el.querySelector("#game-h");
+      if (!focusSel && h) h.focus({ preventScroll: true });
+      const tp = el.getBoundingClientRect().top;
+      if (top || tp < 60 || tp > window.innerHeight * 0.6) window.scrollTo({ top: window.scrollY + tp - 80, behavior: reduceMotion() ? "auto" : "smooth" });
+    }
+  }
+  /* repaint only the live preview + inbox (keeps focus in the feed inputs) */
+  function cfPaintLive(s) {
+    const live = document.getElementById("cf-live");
+    if (live) live.innerHTML = cfLive(s);
+    const run = document.querySelector('[data-action="k-run"]'), fd = cfF(s), left = fd.requests.filter((r) => !K.s3.req[r.id]).length;
+    if (run) { run.disabled = left > 0; run.textContent = left ? `Run the factory · ${left} request${left === 1 ? "" : "s"} to go` : "Run the factory ▸"; }
+    const hud = document.querySelector(".cf-hud__stats b"); if (hud) hud.textContent = fmt(cfScore(s));
+    cfSave(); updateHeaderStat();
+  }
+  function cfCheckReqs(s) {
+    const fd = cfF(s), S3 = K.s3, prod = fd.products.find((p) => p.id === K.cfg.product);
+    const test = {
+      story: () => S3.fmt === "story",
+      price: () => S3.feed.sg.price !== "" && Number(S3.feed.sg.price) === prod.price.sg - 50,
+      offer: () => S3.feed.sg.offer === "weekend",
+      market: () => S3.view === "jp",
+      stock: () => String(S3.feed.my.stock) !== "" && Number(S3.feed.my.stock) === 0
+    };
+    const got = [];
+    fd.requests.forEach((r) => { if (!S3.req[r.id] && test[r.id] && test[r.id]()) { S3.req[r.id] = true; got.push(r); K.fresh.push("rq-" + r.id); } });
+    if (got.length) {
+      announce(`Request handled: ${got.map((r) => r.from).join(", ")}.`);
+      if (fd.requests.filter((r) => r.feed && S3.req[r.id]).length >= 3) kFlag(s, "feed");
+    }
+    return got;
+  }
+  const kfk = (t) => (t && t.dataset && t.dataset.fk ? `[data-fk="${t.dataset.fk}"]` : null);
+  function kSnap(s) {
+    if (!K) return null;
+    return { phase: K.phase, si: K.si, score: K.phase === "intro" ? 0 : cfScore(s), done: K.phase === "intro" ? 0 : [0, 1, 2, 3].filter((i) => cfStageDone(s, i)).length, ach: unlockedIds().length, reqs: Object.keys(K.s3.req).length, tries: cfTries() };
+  }
+  const cfTries = () => Object.values(K.s1.sc).reduce((a, x) => a + x.tried.length, 0) + K.s1.tq.tried.length + K.s3.lay.tries + K.s4.d1.tried.length + K.s4.d2.tried.length + K.s4.d3.tried.length;
+  function kSfx(a, b, n) {
+    if (!n) return;
+    if (a === "k-finish" && n.phase === "done") return SFX.play("finish");
+    if (!b || b.phase !== "stage" || n.phase !== "stage") return SFX.play(n.phase === "stage" ? "stage" : "tap");
+    if (n.done > b.done) return SFX.play("filed");
+    if (n.ach > b.ach) return SFX.play("badge");
+    if (n.reqs > b.reqs) return SFX.play("unlock");
+    if (n.score > b.score) return SFX.play("ok");
+    if (n.tries > b.tries) return SFX.play("bad");
+    if (n.si !== b.si) return SFX.play("stage");
+    return SFX.play(["k-set", "k-layer", "k-fmt", "k-view", "k-var", "k-tick"].includes(a) ? "pick" : "tap");
+  }
+  function kAction(a, t, s) {
+    if (!K || K.sid !== s.id) return;
+    if (a === "k-sound") { SFX.set(!SFX.on); if (SFX.on) SFX.play("toggle"); announce(`Sound effects ${SFX.on ? "on" : "off"}.`); return cfRender('[data-fk="ksound"]'); }
+    const b = kSnap(s);
+    kCore(a, t, s);
+    kSfx(a, b, kSnap(s));
+  }
+  function kChoose(s, st, opt, pts) {
+    if (st.solved) return;
+    if (opt.ok) { st.solved = true; st.earned = st.tried.length ? Math.round(pts / 2) : pts; K.fb = { ok: true, text: opt.why }; }
+    else { if (!st.tried.includes(opt.id)) st.tried.push(opt.id); K.fb = { ok: false, text: opt.why }; }
+    announce(K.fb.text);
+  }
+  function kCore(a, t, s) {
+    const fd = cfF(s), focus = kfk(t);
+    if (a === "k-start" || a === "k-replay") {
+      newFactory(s); const st = stat(s.id); if (st.factoryRun) { delete st.factoryRun; save(); }
+      Object.assign(K, { resume: null, phase: "stage", started: true, si: 0 });
+      announce("The factory is on. Stage 01: Back to the Future.");
+      return cfRender(null, true);
+    }
+    if (a === "k-resume") { cfResume(s); return cfRender(null, true); }
+    if (a === "k-last") { if (!K.last) return; K.summary = K.last; K.viewLast = true; K.phase = "done"; return cfRender(null, true); }
+    if (a === "k-intro") { K.summary = null; K.viewLast = false; K.phase = "intro"; return cfRender(null, true); }
+    if (K.phase !== "stage") return;
+    K.fb = null;
+    if (a === "k-go") {
+      const j = +t.dataset.i;
+      if (!cfOpen(s, j)) { announce("That stage opens when the one before it is done."); return; }
+      K.si = j; announce(`Stage ${fd.stages[j].code}: ${fd.stages[j].name}.`);
+      return cfRender(null, true);
+    }
+    if (a === "k-finish") { if (!cfAll(s)) return; cfFinish(s); celebrate(K.summary.pct); announce(`Factory online. ${K.summary.score} XP.`); return cfRender(null, true); }
+    const was = cfStageDone(s, K.si);
+    const after = () => { if (!was && cfStageDone(s, K.si)) { K.celebrate = K.si; if (K.si === 0) kFlag(s, "future"); announce(`Stage ${fd.stages[K.si].code} complete.`); } };
+    if (a === "k-choose") {
+      const key = t.dataset.q, o = t.dataset.o;
+      if (key.indexOf("sc-") === 0) { const sc = fd.scenarios.find((x) => x.id === key.slice(3)); kChoose(s, K.s1.sc[sc.id], sc.options.find((x) => x.id === o), sc.pts); }
+      else if (key === "tq") kChoose(s, K.s1.tq, fd.timeline.options.find((x) => x.id === o), fd.timeline.qpts);
+      else { const d = fd.tests[key]; kChoose(s, K.s4[key], d.options.find((x) => x.id === o), d.pts); }
+      after();
+      return cfRender(cfStageDone(s, K.si) ? '[data-fk="knext"],[data-fk="kfinish"]' : focus);
+    }
+    if (a === "k-tick") {
+      if (K.s1.tl.done) return;
+      K.s1.step = Math.min(K.s1.step + 1, fd.timeline.steps.length - 1);
+      if (K.s1.step === fd.timeline.steps.length - 1) { K.s1.tl.done = true; K.s1.tl.earned = fd.timeline.pts; K.fb = { ok: true, text: "There it is: twelve months from the first hello to cash in the bank." }; }
+      return cfRender(K.s1.tl.done ? '[data-fk="o-tq-jan"]' : '[data-fk="ktick"]');
+    }
+    if (a === "k-set") {
+      if (K.made.solved) return;
+      K.cfg[t.dataset.k] = t.dataset.v;
+      return cfRender(focus);
+    }
+    if (a === "k-lock") {
+      if (K.made.solved) return;
+      if (!(K.cfg.headline || "").trim()) K.cfg.headline = fd.headlines[0];
+      K.made.solved = true; K.made.earned = fd.stages[1].pts;
+      K.fb = { ok: true, text: "Locked. That's your master template: every version from here is built from it." };
+      kFlag(s, "template"); after();
+      return cfRender('[data-fk="knext"]');
+    }
+    if (a === "k-layer") { if (K.s3.lay.solved) return; K.s3.layers[t.dataset.l] = t.dataset.v; return cfRender(focus); }
+    if (a === "k-layers") {
+      const L = K.s3.lay; if (L.solved) return;
+      const need = fd.layers.filter((l) => l.need), right = need.filter((l) => K.s3.layers[l.id] === l.need);
+      if (right.length === need.length) {
+        L.solved = true; L.earned = L.tries ? Math.round(fd.layerPts * Math.max(L.partial || 0, 0.5)) : fd.layerPts;
+        K.fb = { ok: true, text: "Wired. The logo stays put, and price, offer, availability and market now read from the feed. Requests incoming." };
+      } else {
+        if (!L.tries) L.partial = right.length / need.length;
+        L.tries++;
+        const miss = need.find((l) => K.s3.layers[l.id] !== l.need);
+        K.fb = { ok: false, text: `${right.length} of ${need.length} key layers right. ${miss.name}: ${miss.why}` };
+      }
+      announce(K.fb.text);
+      return cfRender(L.solved ? '[data-fk="fmt-story"]' : focus);
+    }
+    if (a === "k-fmt" || a === "k-view") {
+      K.s3[a === "k-fmt" ? "fmt" : "view"] = t.dataset.v;
+      const got = cfCheckReqs(s);
+      if (got.length) K.fb = { ok: true, text: got.map((r) => r.done).join(" ") };
+      return cfRender(focus);
+    }
+    if (a === "k-run") {
+      if (K.s3.gen || fd.requests.some((r) => !K.s3.req[r.id])) return;
+      K.s3.gen = true; K.s3.genEarned = fd.multiplyPts;
+      K.fb = { ok: true, text: `${fd.markets.length * fd.formats.length} ads out of one template. Every one of them is still your design.` };
+      kFlag(s, "multiply"); after();
+      return cfRender('[data-fk="knext"]');
+    }
+    if (a === "k-var") { if (K.s4.d2.ran) return; K.s4.d2.v = t.dataset.v; return cfRender(focus); }
+    if (a === "k-test") {
+      if (!K.s4.d2.v || K.s4.d2.ran) return;
+      K.s4.d2.ran = true; K.s4.d2.runEarned = fd.tests.d2.runPts; K.fresh.push("test");
+      after();
+      return cfRender('[data-fk="o-d3-a"]');
+    }
+  }
+
+  /* feed cells and the custom headline update in place */
+  app.addEventListener("input", (e) => {
+    const el = e.target;
+    if (!K || !el.dataset || !el.dataset.ki || !el.closest(".game--factory") || K.phase !== "stage") return;
+    const s = byId(K.sid), b = kSnap(s);
+    if (el.dataset.ki === "headline") {
+      if (K.made.solved) return;
+      K.cfg.headline = el.value.slice(0, cfF(s).headlineMax);
+      const box = document.getElementById("cf-master"); if (box) box.innerHTML = cfAd(s, K.cfg, { fmt: "square", size: "lg" });
+      document.querySelectorAll('.game--factory [data-k="headline"]').forEach((n) => { n.classList.remove("is-on"); n.setAttribute("aria-pressed", "false"); });
+      cfSave(); return;
+    }
+    const m = el.dataset.m, f = K.s3.feed[m];
+    if (el.dataset.ki === "price") { f.price = el.value === "" ? "" : Math.max(0, Math.round(Number(el.value))); K.fresh.push("hl-price"); if (K.s3.view !== m) K.s3.view = m; }
+    if (el.dataset.ki === "offer") { f.offer = el.value; K.fresh.push("hl-offer"); if (K.s3.view !== m) K.s3.view = m; }
+    if (el.dataset.ki === "stock") { f.stock = el.value === "" ? "" : Math.max(0, Math.round(Number(el.value))); K.fresh.push("hl-stock"); if (K.s3.view !== m) K.s3.view = m; }
+    document.querySelectorAll(".cf-feed__t tbody tr").forEach((tr, i) => tr.classList.toggle("is-view", cfF(s).markets[i].id === K.s3.view));
+    document.querySelectorAll('.game--factory [data-action="k-view"]').forEach((n) => { const on = n.dataset.v === K.s3.view; n.classList.toggle("is-on", on); n.setAttribute("aria-pressed", on); });
+    cfCheckReqs(s);
+    cfPaintLive(s);
+    const n = kSnap(s);
+    if (n.ach > b.ach) SFX.play("badge"); else if (n.reqs > b.reqs) SFX.play("unlock");
+  });
+
+  /* ---- Session 04 Learn widgets ---- */
+  function cfLearn(kind, s) {
+    const fd = s.factory;
+    if (kind === "cf-journey" && s.learnArt) return cfJourney(s);
+    if (kind === "cf-tm" && s.learnArt) return cfTM(s);
+    if (kind === "cf-scale" && s.learnArt) return cfScale(s);
+    if (kind === "cf-timeline") {
+      const st = fd.timeline.steps;
+      return `<div class="cf-w cf-wtl" data-w="tl">
+        <ol class="cf-wtl__line">${st.map((x, i) => `<li class="${i === 0 ? "is-past is-now" : ""}"><span class="mono">${esc(x.when)}</span><b>${esc(x.what)}</b></li>`).join("")}</ol>
+        <label class="cf-wtl__ctl"><span class="mono">Drag the clock</span><input type="range" min="0" max="${st.length - 1}" step="1" value="0" data-cl="tl"></label>
+        <div class="cf-wtl__out" aria-live="polite"><p><b>${esc(st[0].when)} · ${esc(st[0].what)}.</b> ${esc(st[0].note)}</p><p class="cf-wtl__bank mono">Bank: $0</p></div>
+      </div>`;
+    }
+    if (kind === "cf-iceberg") {
+      const layers = [
+        ["Plan your campaign", "One unified marketing platform."],
+        ["Create interactive templates", "Using Cape's Creative Command Centre."],
+        ["Hyper-personalise your offer", "Geo-target, show changes of pricing, available seats, and so on."],
+        ["Publish all campaigns from Cape", "Meta, TikTok, Google, Twitter X and others."],
+        ["Monitor & improve key metrics", "A/B testing; monitor impressions, clicks, CTR and engagement."]
+      ];
+      return `<div class="cf-w cf-berg">
+        <div class="cf-berg__tip"><b>Key visual</b><span class="mono">what everyone sees</span></div>
+        <div class="cf-berg__sea"><span class="mono cf-berg__wl">waterline</span>${layers.map((l, i) => `<button class="cf-berg__l" data-cl="berg" data-i="${i}" aria-expanded="false" style="--i:${i}"><b>${esc(l[0])}</b><span hidden>${esc(l[1])}</span></button>`).join("")}</div>
+        <p class="mono cf-src">From the slide's iceberg: one key visual, five layers underneath.</p>
+      </div>`;
+    }
+    if (kind === "cf-feed") {
+      return `<div class="cf-w cf-wfeed" data-w="feed">
+        <div class="cf-seg" role="group" aria-label="Campaign day">${["Day 1", "Day 4", "Day 12"].map((d, i) => `<button class="cf-seg__b${i === 0 ? " is-on" : ""}" data-cl="feed" data-i="${i}" aria-pressed="${i === 0}">${d}</button>`).join("")}</div>
+        <div class="cf-wfeed__out" aria-live="polite">${cfFeedDay(0)}</div>
+        <p class="mono cf-src">The slide's own example: Earpods ANC, across a campaign.</p>
+      </div>`;
+    }
+    return "";
+  }
+  function cfFeedDay(i) {
+    const d = [
+      { row: "€149,00 · stock 340", ev: "Generated campaign → campaign published and live", price: "€149", hold: false },
+      { row: "€119,00 · stock 313", ev: "Feed update detected: old price €149 → new price €119. Old ad updated and replaced.", price: "€119", hold: false },
+      { row: "€119,00 · stock 20", ev: "Feed warning: product stock reached the set bottom boundary (20 items left). Product advertisement is put on hold.", price: "€119", hold: true }
+    ][i];
+    return `<div class="cf-wfeed__row mono">Earpods ANC · ${esc(d.row)}</div>
+      <div class="cf-wfeed__ad${d.hold ? " is-hold" : ""}"><b>Earpods ANC</b><span>${esc(d.price)}</span>${d.hold ? `<em>On hold until stock is refilled</em>` : ""}</div>
+      <p>${esc(d.ev)}</p>`;
+  }
+  app.addEventListener("click", (e) => {
+    const b = e.target.closest && e.target.closest("[data-cl]");
+    if (!b || !b.closest(".cf-w")) return;
+    const w = b.closest(".cf-w");
+    if (b.dataset.cl === "berg") {
+      const open = b.getAttribute("aria-expanded") !== "true";
+      b.setAttribute("aria-expanded", open); b.querySelector("span").hidden = !open; b.classList.toggle("is-open", open);
+    }
+    if (b.dataset.cl === "feed") {
+      w.querySelectorAll("[data-cl=feed]").forEach((n) => { const on = n === b; n.classList.toggle("is-on", on); n.setAttribute("aria-pressed", on); });
+      w.querySelector(".cf-wfeed__out").innerHTML = cfFeedDay(+b.dataset.i);
+    }
+  });
+  app.addEventListener("input", (e) => {
+    const el = e.target;
+    if (!el.dataset || el.dataset.cl !== "tl") return;
+    const w = el.closest(".cf-w"), s = SESSIONS.find((x) => x.factory), st = s.factory.timeline.steps, v = +el.value, x = st[v];
+    w.querySelectorAll(".cf-wtl__line li").forEach((li, i) => { li.classList.toggle("is-past", i <= v); li.classList.toggle("is-now", i === v); });
+    w.querySelector(".cf-wtl__out").innerHTML = `<p><b>${esc(x.when)} · ${esc(x.what)}.</b> ${esc(x.note)}</p><p class="cf-wtl__bank mono${x.cash ? " is-paid" : ""}">Bank: ${x.cash ? "+$100,000" : "$0"}</p>`;
+  });
+
+
+  /* ---- Session 04 Learn: editorial sections (journey, time machine, scale) ---- */
+  function cfPix(rows, pal, label) {
+    const w = rows[0].length, h = rows.length;
+    let r = "";
+    rows.forEach((row, y) => [...row].forEach((c, x) => { if (pal[c]) r += `<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${pal[c]}"/>`; }));
+    return `<svg class="cf-pix" viewBox="0 0 ${w} ${h}" shape-rendering="crispEdges" aria-hidden="true">${r}</svg>`;
+  }
+  const CF_ICONS = {
+    ladder: ["a.....a..", "aaaaaaa..", "a.....a..", "a.....a.b", "aaaaaaa.b", "a.....abb", "a.....a.b", "aaaaaaa.b", "a.....a.."],
+    blocks: ["....aa...", "....aa...", "..bbbbb..", "..bbbbb..", ".ccc.ddd.", ".ccc.ddd.", ".ccc.ddd.", "aaaaaaaaa", "........."],
+    berg: ["....a....", "...aaa...", "..aaaaa..", "bbbbbbbbb", ".ccccccc.", "..ccccc..", "..cdddc..", "...ddd...", "....d...."],
+    cup: [".a.a.....", "..a.a....", ".........", "bbbbbbb..", "bbbbbbbcc", "bbbbbbb.c", "bbbbbbbcc", ".bbbbb...", "ddddddddd"]
+  };
+  const CF_PAL = { a: "#F5F1E8", b: "#FF72B6", c: "#64DCC0", d: "#405CFF" };
+  const cfDots = (n) => `<span class="cf-dots cf-dots--${n}" aria-hidden="true">${"<i></i>".repeat(n)}</span>`;
+
+  function cfJourney(s) {
+    const J = s.learnArt.journey, G = J.gap;
+    const extra = (code) => {
+      if (code === "BUILD") return `<div class="cf-j__count"><p class="mono cf-j__ck">${esc(J.count.k)}</p>
+        <div class="cf-j__steps">${J.count.steps.map((n) => `<div class="cf-j__step"><b>${n}</b>${cfDots(n)}</div>`).join(`<span class="cf-j__arr" aria-hidden="true">→</span>`)}</div>
+        <p>${esc(J.count.p)}</p></div>`;
+      if (code === "CONNECT") return `<div class="cf-j__asks" aria-label="How many coffee meetings, dinners and flights?">${J.asks.map((a, i) => `<div class="cf-j__tix" style="--i:${i}"><span class="mono">How many</span><b>${esc(a)}</b><em aria-hidden="true">?</em></div>`).join("")}</div>`;
+      if (code === "DIG") return `<div class="cf-j__berg" aria-hidden="true"><span>AI</span><span>Memes</span><i></i><span class="is-deep">Data</span></div>`;
+      return `<div class="cf-j__sal" aria-hidden="true"><span>$$$$</span><b>→</b><span>$$$$$</span></div>`;
+    };
+    return `<div class="cf-j">
+      <div class="cf-j__gap">
+        <p class="mono cf-j__k">${esc(G.k)}</p>
+        <div class="cf-j__score">
+          <div class="cf-j__cell"><span class="mono">My projection</span><b>${esc(G.plan)}</b><i style="--w:${(100 / 11.5).toFixed(1)}%"></i></div>
+          <div class="cf-j__cell cf-j__cell--real"><span class="mono">Real number</span><b>${esc(G.real)}</b><i style="--w:100%"></i></div>
+          <div class="cf-j__x" aria-hidden="true">${esc(G.x)}</div>
+        </div>
+        <div class="cf-j__gapcopy"><p>${esc(G.p)}</p><p class="cf-j__aside">${esc(G.aside)}</p></div>
+      </div>
+      <ol class="cf-j__road">${J.stops.map((x, i) => `
+        <li class="cf-j__stop cf-j__stop--${x.code.toLowerCase()}">
+          <div class="cf-j__stophead">${cfPix(CF_ICONS[x.icon], CF_PAL)}<span class="mono">Thread ${pad(i + 1)}</span></div>
+          <p class="cf-j__code">${esc(x.code)}</p>
+          <h4>${esc(x.h)}</h4>
+          <p>${esc(x.p)}</p>
+          ${extra(x.code)}
+          <p class="mono cf-j__next">↳ ${esc(x.next)}</p>
+        </li>`).join("")}</ol>
+      <div class="cf-j__threads"><p class="cf-j__tk">Four threads to carry forward</p>
+        <ul>${J.threads.map((t) => `<li><b>${esc(t.code)}</b><span class="mono">${esc(t.to)}</span></li>`).join("")}</ul></div>
+    </div>`;
+  }
+
+  function cfTripView(s, v) {
+    const st = s.factory.timeline.steps, x = st[v], T = s.learnArt.tm.trip, end = v === st.length - 1;
+    return `<ol class="cf-tmx__track">${st.map((y, i) => `<li class="${i < v ? "is-past" : ""}${i === v ? " is-now" : ""}"><i></i><span class="mono">${esc(y.when)}</span><b>${esc(y.what)}</b></li>`).join("")}</ol>
+      <div class="cf-tmx__trip">
+        <div class="cf-tmx__stop"><p class="mono">Arrived · ${esc(x.when)}</p><p class="cf-tmx__what">${esc(x.what)}</p><p>${esc(x.note)}</p></div>
+        <div class="cf-tmx__bank${x.cash ? " is-paid" : ""}"><span class="mono">Bank balance</span><b>${x.cash ? "+$100,000" : "$0"}</b><span class="mono">${x.cash ? "Paid. Finally." : "Waiting…"}</span></div>
+      </div>
+      <div class="cf-tmx__nav">
+        <button class="cf-tmx__btn" data-tm="go" data-d="-1" ${v === 0 ? "disabled" : ""}>◂ Back</button>
+        <button class="cf-tmx__btn cf-tmx__btn--go" data-tm="go" data-d="1" ${end ? "disabled" : ""}>${end ? "You've arrived" : `Travel to ${esc(st[v + 1].when)} ▸`}</button>
+      </div>
+      ${end ? `<div class="cf-tmx__lessons">${T.lessons.map((l) => `<div><b>${esc(l.n)}</b><span class="mono">${esc(l.u)}</span><p>${esc(l.t)}</p></div>`).join("")}<p class="cf-tmx__moral">${esc(T.moral)}</p></div>` : ""}`;
+  }
+  function cfSgView(s, a) {
+    const S = s.learnArt.tm.sg, r = S.rows[a];
+    return `<div class="cf-tmx__ages" role="group" aria-label="Age">${S.rows.map((x, i) => `<button class="cf-tmx__age${i === a ? " is-on" : ""}" data-tm="age" data-i="${i}" aria-pressed="${i === a}">Age ${esc(x.age)}</button>`).join("")}</div>
+      <div class="cf-tmx__sg">
+        <div><span class="mono">10 points · 65th percentile</span><b>${esc(r.p10)}</b><span class="mono">SGD / month</span></div>
+        <div><span class="mono">20 points · 90th percentile</span><b>${esc(r.p20)}</b><span class="mono">SGD / month</span></div>
+      </div>
+      <p class="mono cf-tmx__sector">Sector: ${esc(S.sector)} · as presented in the session</p>
+      <p class="cf-tmx__ctx">${esc(S.context)}</p>
+      <p class="cf-tmx__warn"><b>Check before you plan.</b> ${esc(S.warn)}</p>`;
+  }
+  const cfGhost = (t) => String(t).replace(/\S/g, "8");
+  function cfTM(s) {
+    const T = s.learnArt.tm, ch = T.channels;
+    return `<div class="cf-w cf-tmx" data-w="tm">
+      <div class="cf-tmx__machine">
+        <div class="cf-tmx__top">
+          <span class="cf-tmx__lamps" aria-hidden="true"><i></i><i></i><i></i></span>
+          <p class="cf-tmx__plate">UNFOLD<b>TIME MACHINE</b><span class="mono">TM-2026</span></p>
+          <p class="mono cf-tmx__talk">Talk · ${esc(T.talk)}</p>
+        </div>
+        <div class="cf-tmx__body">
+          <div class="cf-tmx__keys" role="tablist" aria-label="Destinations">
+            <p class="mono cf-tmx__kl">Set the dial</p>
+            ${ch.map((c, i) => `<button class="cf-tmx__key${i === 0 ? " is-on" : ""}" role="tab" id="tmk-${c.id}" aria-selected="${i === 0}" aria-controls="tmp-${c.id}" data-tm="ch" data-id="${c.id}"><b>${esc(c.key)}</b><span>${esc(c.h)}</span></button>`).join("")}
+          </div>
+          <div class="cf-tmx__screen">
+            <div class="cf-tmx__lcd" aria-hidden="true"><span class="cf-tmx__ghost">${esc(cfGhost(ch[0].read))}</span><b data-tm-read>${esc(ch[0].read)}</b></div>
+            <div class="cf-tmx__warp" aria-hidden="true"></div>
+            ${ch.map((c, i) => `<div class="cf-tmx__panel" role="tabpanel" id="tmp-${c.id}" aria-labelledby="tmk-${c.id}" data-read="${esc(c.read)}"${i === 0 ? "" : " hidden"}>
+              <p class="cf-tmx__tag cf-tmx__tag--${c.id === "sg" ? "fig" : c.id === "biz" ? "ex" : "per"}">${esc(c.tag)}</p>
+              <h4 class="cf-tmx__h">${esc(c.h)}</h4>
+              <p class="cf-tmx__p">${esc(c.p)}</p>
+              ${c.id === "biz" ? `<div class="cf-tmx__sub" data-tm-trip="0">${cfTripView(s, 0)}</div>` : ""}
+              ${c.id === "sg" ? `<div class="cf-tmx__sub" data-tm-sg="2">${cfSgView(s, 2)}</div>` : ""}
+              <div class="cf-tmx__foot"><p><span class="mono">Connects to</span>${esc(c.link)}</p><p><span class="mono">Ask yourself</span>${esc(c.ask)}</p></div>
+            </div>`).join("")}
+          </div>
+        </div>
+      </div>
+      <ul class="cf-tmx__legend">${T.legend.map((l, i) => `<li class="cf-tmx__legend--${["per", "ex", "fig"][i]}"><b>${esc(l.tag)}</b><span>${esc(l.t)}</span></li>`).join("")}</ul>
+    </div>`;
+  }
+
+  function cfScale(s) {
+    const S = s.learnArt.scale;
+    const base = { product: "max", bg: "pink", headline: "Hear everything.", layout: "hero", cta: "Shop now" };
+    return `<div class="cf-sc">
+      <blockquote class="cf-sc__big"><p class="cf-sc__line">${S.big.map((l) => `<span>${esc(l)}</span>`).join("")}</p><footer class="mono cf-sc__by">${esc(S.bigBy)}</footer><p class="cf-sc__bridge">${esc(S.bridge)}</p></blockquote>
+
+      <figure class="cf-sc__berg">
+        <figcaption class="mono">The key visual is the tip of the iceberg</figcaption>
+        <div class="cf-sc__sky"><div class="cf-sc__tip"><b>${esc(S.berg.tip)}</b><span>${esc(S.berg.tipNote)}</span></div></div>
+        <p class="mono cf-sc__wl">Waterline · everything below is what it takes to run the campaign</p>
+        <ol class="cf-sc__layers">${S.berg.layers.map((l, i) => `<li style="--i:${i}"><span class="mono">−${pad(i + 1)}</span><b>${esc(l.h)}</b><em>${esc(l.d)}</em></li>`).join("")}</ol>
+      </figure>
+
+      <div class="cf-sc__stats">${S.stats.map((x, i) => `<div class="cf-sc__stat cf-sc__stat--${i}"><b>${esc(x.n)}</b><h4>${esc(x.h)}</h4><p>${esc(x.p)}</p><span class="cf-sc__stamp mono">Cape.io's figure</span></div>`).join("")}
+        <p class="cf-sc__statnote">${esc(S.statsNote)}</p></div>
+
+      <div class="cf-sc__studio">
+        <div class="cf-sc__studiocopy"><p class="mono cf-sc__k">Creative studio</p><h4>${esc(S.studio.h)}</h4><p>${esc(S.studio.p)}</p>
+          <ul>${S.studio.points.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
+        <div class="cf-sc__fan">
+          <div class="cf-sc__master"><span class="mono">1 master</span>${cfAd(s, base, { fmt: "square", size: "xs" })}</div>
+          <span class="cf-sc__pipe" aria-hidden="true"></span>
+          <div class="cf-sc__outs">${S.studio.formats.map((f) => `<figure class="cf-sc__out cf-sc__out--${f.f}">${cfAd(s, base, { fmt: f.f, size: "xs" })}<figcaption class="mono">${esc(f.t)}</figcaption></figure>`).join("")}</div>
+        </div>
+      </div>
+
+      <div class="cf-sc__feed">
+        <div class="cf-sc__feedcopy"><p class="mono cf-sc__k">Feed-powered creative</p><h4>${esc(S.feed.h)}</h4><p>${esc(S.feed.p)}</p>
+          <ul class="cf-sc__rules">${S.feed.rules.map((x, i) => `<li><span class="mono">${pad(i + 1)}</span>${esc(x)}</li>`).join("")}</ul></div>
+        <div class="cf-w cf-wfeed cf-sc__term" data-w="feed">
+          <p class="mono cf-sc__termbar"><i></i><i></i><i></i> feed.monitor · live</p>
+          <div class="cf-seg" role="group" aria-label="Campaign day">${["Day 1", "Day 4", "Day 12"].map((d, i) => `<button class="cf-seg__b${i === 0 ? " is-on" : ""}" data-cl="feed" data-i="${i}" aria-pressed="${i === 0}">${d}</button>`).join("")}</div>
+          <div class="cf-wfeed__out" aria-live="polite">${cfFeedDay(0)}</div>
+          <p class="mono cf-src">The session's example: Earpods ANC across one campaign.</p>
+        </div>
+      </div>
+
+      <div class="cf-sc__vers"><p class="mono cf-sc__k">${esc(S.versions.h)}</p><h4>One creative, four ways</h4><p>${esc(S.versions.p)}</p>
+        <div class="cf-sc__vgrid">${S.versions.items.map((v) => `<figure>${cfAd(s, Object.assign({}, base, v.cfg), { fmt: "square", size: "xs", view: v.view, feed: v.feed, highlight: [v.hi] })}<figcaption><b>${esc(v.k)}</b><span>${esc(v.d)}</span></figcaption></figure>`).join("")}</div>
+        <p class="mono cf-sc__vnote">${esc(S.versions.note)}</p></div>
+
+      <div class="cf-sc__loop"><p class="mono cf-sc__k">The loop</p><h4>${esc(S.loop.h)}</h4>
+        <ol>${S.loop.steps.map((x, i) => `<li style="--i:${i}"><span class="mono">${pad(i + 1)}</span><b>${esc(x.k)}</b><em>${esc(x.d)}</em></li>`).join("")}</ol></div>
+
+      <div class="cf-sc__brands"><p class="mono">${esc(S.brands.k)} · ${esc(S.brands.note)}</p><p class="cf-sc__blist">${S.brands.list.map((b) => `<span>${esc(b)}</span>`).join("")}</p></div>
+
+      <div class="cf-sc__move"><span class="cf-sc__mstamp mono" aria-hidden="true">ASEAN · GTM</span><p class="mono cf-sc__k">${esc(S.move.k)}</p><h4>${esc(S.move.h)}</h4><p>${esc(S.move.p)}</p><p class="cf-sc__live">${esc(S.move.live)}</p></div>
+    </div>`;
+  }
+
+  app.addEventListener("click", (e) => {
+    const b = e.target.closest && e.target.closest("[data-tm]");
+    if (!b) return;
+    const w = b.closest(".cf-tmx"), s = SESSIONS.find((x) => x.learnArt && x.factory);
+    if (!w || !s) return;
+    const lcdEl = w.querySelector("[data-tm-read]"), ghost = w.querySelector(".cf-tmx__ghost");
+    const lcd = { set textContent(t) { lcdEl.textContent = t; ghost.textContent = cfGhost(t); } };
+    if (b.dataset.tm === "ch") {
+      w.querySelectorAll("[data-tm=ch]").forEach((k) => { const on = k === b; k.classList.toggle("is-on", on); k.setAttribute("aria-selected", on); });
+      w.querySelectorAll(".cf-tmx__panel").forEach((p) => { p.hidden = p.id !== "tmp-" + b.dataset.id; });
+      const p = w.querySelector("#tmp-" + b.dataset.id), trip = p.querySelector("[data-tm-trip]");
+      lcd.textContent = trip ? s.factory.timeline.steps[+trip.dataset.tmTrip].when : p.dataset.read;
+      const scr = w.querySelector(".cf-tmx__screen"); scr.classList.remove("is-warp"); void scr.offsetWidth; scr.classList.add("is-warp");
+      setTimeout(() => scr.classList.remove("is-warp"), 700);
+    }
+    if (b.dataset.tm === "go") {
+      const box = b.closest("[data-tm-trip]"), n = s.factory.timeline.steps.length;
+      const v = Math.max(0, Math.min(n - 1, +box.dataset.tmTrip + +b.dataset.d));
+      box.dataset.tmTrip = v; box.innerHTML = cfTripView(s, v); lcd.textContent = s.factory.timeline.steps[v].when;
+      const f = box.querySelector(v === n - 1 ? ".cf-tmx__btn" : ".cf-tmx__btn--go"); if (f) f.focus();
+      const scr = w.querySelector(".cf-tmx__screen"); scr.classList.remove("is-warp"); void scr.offsetWidth; scr.classList.add("is-warp");
+      setTimeout(() => scr.classList.remove("is-warp"), 700);
+    }
+    if (b.dataset.tm === "age") {
+      const box = b.closest("[data-tm-sg]"), a = +b.dataset.i;
+      box.dataset.tmSg = a; box.innerHTML = cfSgView(s, a);
+      lcd.textContent = "SGD " + s.learnArt.tm.sg.rows[a].p10;
+      const f = box.querySelector(`[data-tm=age][data-i="${a}"]`); if (f) f.focus();
+    }
+  });
+
+  /* S04: shrink-to-fit pass for ad headlines (font-agnostic; runs whenever ads appear or the window resizes) */
+  function cfFitAll() {
+    document.querySelectorAll(".cf-ad").forEach((ad) => {
+      const h = ad.querySelector(".cf-ad__head"), inn = ad.querySelector(".cf-ad__in");
+      if (!h || !inn || !ad.clientWidth) return;
+      let f = parseFloat(h.style.getPropertyValue("--fit")) || 1;
+      if (!h.dataset.fit0) h.dataset.fit0 = String(f); else f = parseFloat(h.dataset.fit0);
+      h.style.setProperty("--fit", f);
+      const over = () => h.scrollWidth > h.clientWidth + 1 || inn.scrollHeight > inn.clientHeight + 1;
+      for (let n = 0; n < 12 && f > 0.35 && over(); n++) { f = +(f * 0.9).toFixed(3); h.style.setProperty("--fit", f); }
+    });
+  }
+  let cfFitQ = 0;
+  const cfFitSoon = () => { if (!cfFitQ) cfFitQ = requestAnimationFrame(() => { cfFitQ = 0; cfFitAll(); }); };
+  if (window.MutationObserver) new MutationObserver((ms) => { for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1 && (n.classList.contains("cf-ad") || n.querySelector(".cf-ad"))) return cfFitSoon(); }).observe(document.body, { childList: true, subtree: true });
+  window.addEventListener("resize", cfFitSoon);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(cfFitSoon);
+
+    /* ==========================================================================
+     SESSION 05 · SIGNAL MODE · THE PLAYBOOK
+     A hub of five mini-games for sessions with an `arcade` block. Own state (Z),
+     own actions (z-*), saved to stat(id).arcade. Scoped styles: .game--algo, .al-*.
+     ========================================================================== */
+  let Z = null;
+  const alA = (s) => s.arcade;
+  const alG = (s, id) => s.arcade.games.find((g) => g.id === id);
+  function newArcade(s) { Z = { sid: s.id, view: "hub", g: null, flash: null }; }
+  function alStat(s) {
+    const st = stat(s.id);
+    st.arcade = Object.assign({ plays: 0, best: 0, bestPct: 0, games: {}, flags: {}, runs: [] }, st.arcade || {});
+    return st.arcade;
+  }
+  const alPeek = (s) => peek(s.id).arcade || { games: {}, flags: {}, best: 0, runs: [] };
+  const alBest = (s, id) => ((alPeek(s).games || {})[id] || {}).best || 0;
+  const alPlayed = (s, id) => !!((alPeek(s).games || {})[id] || {}).plays;
+  const alAllDone = (s) => s.arcade.games.every((g) => alPlayed(s, g.id));
+  const alRank = (s, pct) => s.arcade.ranks.find((r) => pct >= r.min) || s.arcade.ranks[s.arcade.ranks.length - 1];
+  const alStars = (sc, max) => (sc >= max * 0.9 ? 3 : sc >= max * 0.6 ? 2 : 1);
+  const alStarStr = (n) => "★".repeat(n) + "☆".repeat(3 - n);
+  const alSfx = (n) => { try { SFX.play(n); } catch (e) { /* sound is optional */ } };
+  function alSnd() {
+    return `<button class="al-snd mono${SFX.on ? " is-on" : ""}" data-action="z-sound" data-fk="zsound" aria-pressed="${SFX.on}"><i aria-hidden="true"></i>Sound ${SFX.on ? "on" : "off"}</button>`;
+  }
+  /* record a finished game; returns names of newly unlocked achievements */
+  function alComplete(s, gid, score, flags) {
+    const before = unlockedIds(), A = alStat(s), max = alG(s, gid).max;
+    const g = (A.games[gid] = Object.assign({ best: 0, plays: 0 }, A.games[gid] || {}));
+    g.plays += 1; g.last = score; g.best = Math.max(g.best, score);
+    (flags || []).forEach((f) => { A.flags[f] = true; });
+    A.best = s.arcade.games.reduce((a, x) => a + ((A.games[x.id] || {}).best || 0), 0);
+    A.bestPct = Math.round((A.best / s.arcade.games.reduce((a, x) => a + x.max, 0)) * 100);
+    if (s.arcade.games.every((x) => (A.games[x.id] || {}).plays)) { if (!A.flags.adapter) A.plays += 1; A.flags.adapter = true; }
+    A.runs = [{ at: new Date().toISOString(), gid, score, max }].concat(A.runs || []).slice(0, 10);
+    save(); recordEarned();
+    const fresh = allAchievements().filter((x) => x.check() && !before.includes(x.id)).map((x) => x.name);
+    if (fresh.length) { announce(`Achievement unlocked: ${fresh[0]}`); toast(`Unlocked: ${fresh[0]} · +${XP_PER_ACH} XP`); }
+    updateHeaderStat();
+    return fresh;
+  }
+
+  /* original pixel/line art for each cartridge */
+  const AL_ART = {
+    g1: `<svg viewBox="0 0 60 40" aria-hidden="true"><path d="M8 32 L22 12 L36 22 L52 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 6"/><circle cx="8" cy="32" r="4" fill="#FF72B6"/><circle cx="22" cy="12" r="4" fill="#64DCC0"/><circle cx="36" cy="22" r="4" fill="#405CFF"/><circle cx="52" cy="8" r="4" fill="#F5F1E8"/></svg>`,
+    g2: `<svg viewBox="0 0 60 40" aria-hidden="true"><rect x="4" y="6" width="34" height="8" rx="4" fill="#F5F1E8"/><rect x="4" y="18" width="24" height="3" fill="currentColor"/><rect x="4" y="24" width="30" height="3" fill="currentColor" opacity=".5"/><rect x="4" y="30" width="20" height="3" fill="currentColor" opacity=".5"/><path d="M44 10h12v14h-6l-4 4v-4h-2z" fill="#64DCC0"/><path d="M47 15h6M47 19h4" stroke="#292A2E" stroke-width="1.5"/></svg>`,
+    g3: `<svg viewBox="0 0 60 40" aria-hidden="true"><rect x="4" y="6" width="30" height="10" rx="5" fill="#F5F1E8"/><rect x="12" y="20" width="30" height="12" rx="5" fill="#405CFF"/><circle cx="44" cy="18" r="9" fill="none" stroke="#FF72B6" stroke-width="3"/><path d="M50 24 l6 6" stroke="#FF72B6" stroke-width="4" stroke-linecap="round"/><text x="16" y="29" font-size="6" font-family="monospace" fill="#F5F1E8">AD</text></svg>`,
+    g4: `<svg viewBox="0 0 60 40" aria-hidden="true"><rect x="4" y="6" width="14" height="28" fill="#FF72B6"/><rect x="23" y="6" width="14" height="28" fill="#64DCC0"/><rect x="42" y="6" width="14" height="28" fill="#405CFF"/><rect x="7" y="10" width="8" height="5" fill="#F5F1E8"/><rect x="26" y="18" width="8" height="5" fill="#F5F1E8"/><rect x="45" y="12" width="8" height="5" fill="#F5F1E8"/><rect x="45" y="24" width="8" height="5" fill="#F5F1E8"/></svg>`,
+    g5: `<svg viewBox="0 0 60 40" aria-hidden="true"><rect x="20" y="2" width="20" height="36" rx="4" fill="#F5F1E8"/><rect x="23" y="7" width="14" height="10" fill="#FF72B6"/><rect x="23" y="20" width="14" height="10" fill="#405CFF"/><circle cx="10" cy="12" r="3" fill="#64DCC0"/><circle cx="6" cy="24" r="3" fill="#FF72B6"/><circle cx="50" cy="14" r="3" fill="#405CFF"/><circle cx="54" cy="28" r="3" fill="#64DCC0"/></svg>`
+  };
+
+  /* ---------- the hub ---------- */
+  function alHub(s) {
+    const AR = alA(s), P = alPeek(s), tot = AR.games.reduce((a, g) => a + g.max, 0), done = AR.games.filter((g) => alPlayed(s, g.id)).length;
+    return `<div class="al-hub">
+      <header class="al-hub__head">
+        <p class="mono al-k">Session 05 · Signal Mode · ${done} / ${AR.games.length} games played</p>
+        <h2 id="game-h" class="al-hub__title" tabindex="-1"><span>The</span> <span>Playbook</span></h2>
+        <p class="al-hub__tag">${esc(AR.tagline)}</p>
+        <div class="al-hub__meta"><span class="mono"><b>${fmt(P.best || 0)}</b> / ${fmt(tot)} XP</span><span class="mono">Rank · ${esc(alRank(s, P.bestPct || 0).name)}</span>${alSnd()}</div>
+      </header>
+      <div class="al-console" role="list" aria-label="Choose a game">
+        ${AR.games.map((g, i) => {
+          const b = alBest(s, g.id), pl = alPlayed(s, g.id);
+          return `<div role="listitem" class="al-slot" style="--i:${i}"><button class="al-cart al-cart--${g.col}" data-action="z-open" data-g="${g.id}" data-fk="cart-${g.id}">
+            <span class="al-cart__top"><span class="mono">Game ${g.code}</span><span class="mono al-cart__st">${pl ? alStarStr(alStars(b, g.max)) : "New"}</span></span>
+            <span class="al-cart__art">${AL_ART[g.id]}</span>
+            <b class="al-cart__name">${esc(g.name)}</b>
+            <span class="al-cart__con mono">${esc(g.concept)}</span>
+            <span class="al-cart__pitch">${esc(g.pitch)}</span>
+            <span class="al-cart__go mono">${pl ? `Best ${b} / ${g.max} · Replay ▸` : "Insert ▸"}</span>
+          </button></div>`;
+        }).join("")}
+      </div>
+      <section class="al-book" aria-labelledby="al-book-h">
+        <div class="al-book__head"><h3 id="al-book-h">Your marketing playbook</h3><p class="mono">${done} of 5 pages written</p></div>
+        <ol class="al-book__pages">${AR.games.map((g) => alPlayed(s, g.id)
+          ? `<li class="al-page is-on al-page--${g.col}"><span class="mono">Page ${g.code} · ${esc(g.name)}</span><p>${esc(g.page)}</p></li>`
+          : `<li class="al-page"><span class="mono">Page ${g.code}</span><p>Play ${esc(g.name)} to write this page.</p></li>`).join("")}</ol>
+        <div class="al-book__foot">${alAllDone(s)
+          ? `<button class="btn btn--pink btn--big" data-action="z-final" data-fk="zfinal">Claim your title · ${esc(AR.final.title)} ▸</button>`
+          : `<p class="mono al-lock">Finish all five games to unlock the title: ${esc(AR.final.title)}.</p>`}</div>
+      </section>
+      <p class="al-sim"><span class="mono">Simulated, not real data</span>${esc(AR.simNote)}</p>
+      <p class="mono al-alt"><a class="link" href="#${s.id}-drill">Or the concept drill · ${challengesOf(s).length} quick challenges</a></p>
+    </div>`;
+  }
+
+  /* ---------- game frame + result ---------- */
+  function alFrame(s, gid, body) {
+    const g = alG(s, gid), i = s.arcade.games.indexOf(g);
+    return `<div class="al-gf al-gf--${gid}">
+      <div class="al-bar">
+        <button class="al-back mono" data-action="z-hub" data-fk="zhub">◂ Playbook</button>
+        <ol class="al-pips" aria-label="Games">${s.arcade.games.map((x, j) => `<li class="${j === i ? "is-now" : ""}${alPlayed(s, x.id) ? " is-done" : ""}"><span class="sr-only">${esc(x.name)}${alPlayed(s, x.id) ? ", played" : ""}</span></li>`).join("")}</ol>
+        ${alSnd()}
+      </div>
+      <header class="al-gh"><p class="mono al-k">Game ${g.code} · ${esc(g.concept)}</p><h2 id="game-h" class="al-gh__t" tabindex="-1">${esc(g.name)}</h2></header>
+      ${body}
+    </div>`;
+  }
+  function alResult(s, gid, R) {
+    const g = alG(s, gid), st = alStars(R.score, g.max), nxt = s.arcade.games.find((x) => !alPlayed(s, x.id));
+    return `<section class="al-res al-res--${g.col}" aria-labelledby="al-res-h">
+      <div class="al-res__score"><p class="mono">Game ${g.code} cleared</p><h3 id="al-res-h" tabindex="-1"><b>${R.score}</b><span>/ ${g.max} XP</span></h3><p class="al-res__stars" aria-label="${st} of 3 stars">${alStarStr(st)}</p></div>
+      <div class="al-res__page"><span class="mono">Playbook page ${g.code} written</span><p>${esc(g.page)}</p></div>
+      <ul class="al-res__notes">${R.notes.map((n) => `<li>${n}</li>`).join("")}</ul>
+      ${R.badges && R.badges.length ? `<p class="mono al-res__badges">Unlocked: ${R.badges.map(esc).join(" · ")}</p>` : ""}
+      <div class="al-res__act">
+        ${alAllDone(s) ? `<button class="btn btn--pink" data-action="z-final" data-fk="zfinal">Claim your title ▸</button>` : nxt ? `<button class="btn btn--pink" data-action="z-open" data-g="${nxt.id}" data-fk="znext">Next: ${esc(nxt.name)} ▸</button>` : ""}
+        <button class="btn btn--ghost" data-action="z-replay" data-fk="zreplay">Replay ${esc(g.name)}</button>
+        <button class="btn btn--ghost" data-action="z-hub">Back to the playbook</button>
+      </div>
+    </section>`;
+  }
+
+  /* ---------- finale ---------- */
+  function alFinal(s) {
+    const AR = alA(s), P = alPeek(s), tot = AR.games.reduce((a, g) => a + g.max, 0), on = unlockedIds();
+    const ach = s.achievements.filter((a) => a.rule.type === "arcadeFlag");
+    return `<div class="al-fin">
+      <div class="al-cert">
+        <div class="al-cert__glitch" aria-hidden="true">${"<i></i>".repeat(12)}</div>
+        <p class="mono al-k">Session 05 · The Algorithm Shift · title unlocked</p>
+        <h2 id="game-h" class="al-cert__t" tabindex="-1" data-text="${esc(AR.final.title)}">${esc(AR.final.title)}</h2>
+        <p class="al-cert__line">${esc(AR.final.line)}</p>
+        <p class="al-cert__score"><b>${fmt(P.best || 0)}</b><span class="mono">/ ${fmt(tot)} XP · ${esc(alRank(s, P.bestPct || 0).name)}</span></p>
+        <ol class="al-cert__stamps">${AR.games.map((g) => `<li class="al-cert__stamp al-cert__stamp--${g.col}"><span class="mono">${g.code}</span><b>${esc(g.name)}</b><em>${alStarStr(alStars(alBest(s, g.id), g.max))}</em></li>`).join("")}</ol>
+      </div>
+      <section class="al-fin__book"><h3>The playbook, complete</h3><ol>${AR.games.map((g) => `<li><span class="mono">${g.code}</span>${esc(g.page)}</li>`).join("")}</ol></section>
+      <section class="al-fin__ach"><h3 class="mono">Session 05 achievements</h3><ul>${ach.map((a) => `<li class="${on.includes(a.id) ? "is-on" : ""}"><b>${esc(a.name)}</b><span>${esc(a.desc)}</span></li>`).join("")}</ul></section>
+      <p class="al-sim"><span class="mono">Simulated, not real data</span>${esc(AR.simNote)}</p>
+      <div class="al-res__act"><button class="btn btn--pink" data-action="z-hub" data-fk="zhub">Back to the playbook</button><a class="btn btn--ghost" href="#${s.id}">Back to Learn</a><a class="link mono" href="#${s.id}-drill">Try the concept drill</a></div>
+    </div>`;
+  }
+
+  /* ==========================================================================
+     GAME 01 · SEARCH PARTY · plot routes across a platform map
+     ========================================================================== */
+  function g1New() { return { id: "g1", mi: 0, legs: [[], [], []], done: false, res: null, last: null }; }
+  const G1_HOME = { x: 50, y: 92 };
+  const G1_LBL = { 3: "Great fit", 2: "Works", 1: "Detour" };
+  function g1Pt(D, id) { return id === "home" ? G1_HOME : D.stations.find((x) => x.id === id); }
+  function g1Map(s, g, m) {
+    const D = s.arcade.search, legs = g.legs[g.mi], pts = ["home"].concat(legs), cur = pts[pts.length - 1], P = g1Pt(D, cur);
+    const rails = [];
+    D.stations.forEach((a, i) => D.stations.slice(i + 1).forEach((b) => rails.push(`<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}"/>`)));
+    D.stations.forEach((a) => rails.push(`<line x1="${G1_HOME.x}" y1="${G1_HOME.y}" x2="${a.x}" y2="${a.y}"/>`));
+    const route = legs.map((id, i) => { const A = g1Pt(D, pts[i]), B = g1Pt(D, id), f = D.needs[m.legs[i].need].fit[id];
+      return `<line class="g1-leg g1-leg--f${f}${i === legs.length - 1 && g.last ? " is-new" : ""}" x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" pathLength="1"/>`; }).join("");
+    const open = legs.length < m.legs.length;
+    return `<div class="g1-map">
+      <svg class="g1-map__svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><g class="g1-rails">${rails.join("")}</g><g class="g1-route">${route}</g></svg>
+      <span class="g1-home mono" style="left:${G1_HOME.x}%;top:${G1_HOME.y}%">Start</span>
+      ${D.stations.map((st) => {
+        const vis = legs.reduce((a, id, i) => (id === st.id ? a.concat(i + 1) : a), []);
+        return `<button class="g1-st g1-st--${st.id}${vis.length ? " is-visited" : ""}" style="left:${st.x}%;top:${st.y}%" data-action="z-g1st" data-id="${st.id}" data-fk="st-${st.id}" ${open ? "" : "disabled"} aria-label="${esc(st.name)}, ${esc(st.kind)}${vis.length ? `, stop ${vis.join(" and ")}` : ""}">
+          <span class="g1-st__ic" aria-hidden="true">${g1Icon(st.id)}</span><b>${esc(st.name)}</b><span class="mono">${esc(st.kind)}</span>${vis.length ? `<em class="mono">${vis.join("·")}</em>` : ""}</button>`;
+      }).join("")}
+      ${(() => { const F = g.last && legs.length ? g1Pt(D, pts[pts.length - 2]) : P; return `<span class="g1-token g1-token--${m.col}" aria-hidden="true" style="left:${F.x}%;top:${F.y}%" data-tx="${P.x}" data-ty="${P.y}">${esc(m.who.charAt(0))}</span>`; })()}
+    </div>`;
+  }
+  function g1Icon(id) {
+    return {
+      google: `<svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M15 15l6 6" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>`,
+      tiktok: `<svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M10 9l5 3-5 3z" fill="currentColor"/></svg>`,
+      reddit: `<svg viewBox="0 0 24 24"><path d="M3 5h14v9H9l-4 4v-4H3z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M19 9h2v9h-2v3l-3-3h-5" fill="none" stroke="currentColor" stroke-width="2"/></svg>`,
+      ai: `<svg viewBox="0 0 24 24"><path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2z" fill="currentColor"/></svg>`,
+      shop: `<svg viewBox="0 0 24 24"><path d="M4 8h16l-1.5 12h-13z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M8 8a4 4 0 0 1 8 0" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>`
+    }[id];
+  }
+  function g1Body(s) {
+    const D = s.arcade.search, g = Z.g, M = D.missions, m = M[g.mi], legs = g.legs[g.mi], li = legs.length, leg = m.legs[Math.min(li, m.legs.length - 1)];
+    const mdone = li >= m.legs.length;
+    const fb = g.last ? (() => { const n = D.needs[g.last.need], f = n.fit[g.last.id], st = D.stations.find((x) => x.id === g.last.id);
+      const best = Object.keys(n.fit).filter((k) => n.fit[k] === 3 && k !== g.last.id).map((k) => D.stations.find((x) => x.id === k).name);
+      return `<div class="g1-fb g1-fb--f${f}" role="status"><span class="g1-fb__stamp mono">${G1_LBL[f]}</span><p><b>${esc(st.name)} for “${esc(n.k)}”.</b> ${esc(n.why[g.last.id])}</p>${best.length && f < 3 ? `<p class="mono g1-fb__alt">Also a great fit: ${best.map(esc).join(", ")}</p>` : f === 3 && best.length ? `<p class="mono g1-fb__alt">Equally good: ${best.map(esc).join(", ")}</p>` : ""}</div>`; })() : "";
+    return `<div class="g1">
+      <ol class="g1-missions">${M.map((x, i) => `<li class="${i === g.mi ? "is-now" : ""}${i < g.mi ? " is-done" : ""}"><span class="mono">Shopper ${i + 1}</span><b>${esc(x.who)}</b></li>`).join("")}</ol>
+      <div class="g1-play">
+        <aside class="g1-brief g1-brief--${m.col}">
+          <p class="mono">Mission ${g.mi + 1} of ${M.length}</p>
+          <h3>${esc(m.who)}</h3><p class="g1-goal">${esc(m.goal)}</p>
+          <ol class="g1-legs">${m.legs.map((l, i) => { const id = legs[i], f = id ? D.needs[l.need].fit[id] : 0;
+            return `<li class="${i === li && !mdone ? "is-now" : ""}${id ? ` is-done f${f}` : ""}"><span class="mono">Leg ${i + 1} · ${esc(D.needs[l.need].k)}</span><q>${esc(l.say)}</q>${id ? `<em class="mono">→ ${esc(D.stations.find((x) => x.id === id).name)} · ${G1_LBL[f]}</em>` : ""}</li>`; }).join("")}</ol>
+          ${mdone ? "" : `<p class="g1-ask"><span class="mono">Now</span>Where should ${esc(m.who.split(",")[0])} go to “${esc(D.needs[leg.need].k.toLowerCase())}”? Tap a station.</p>`}
+        </aside>
+        <div class="g1-stage">${g1Map(s, g, m)}${fb}</div>
+      </div>
+      ${mdone ? `<div class="g1-next"><p><b>${esc(m.who)}'s route is plotted.</b> ${legs.map((id, i) => `${esc(D.needs[m.legs[i].need].k)} → ${esc(D.stations.find((x) => x.id === id).name)}`).join(" · ")}</p>
+        <button class="btn btn--pink" data-action="z-g1next" data-fk="g1next">${g.mi < M.length - 1 ? "Next shopper ▸" : "Finish the party ▸"}</button></div>` : ""}
+      <p class="mono al-note">${esc(D.note)}</p>
+    </div>`;
+  }
+  function g1Finish(s) {
+    const D = s.arcade.search, g = Z.g;
+    let got = 0, n = 0, det = 0; const plat = {};
+    D.missions.forEach((m, mi) => m.legs.forEach((l, i) => { const id = g.legs[mi][i], f = D.needs[l.need].fit[id]; got += f; n += 3; if (f < 2) det++; plat[id] = (plat[id] || 0) + 1; }));
+    const score = Math.round((got / n) * 200), flags = det === 0 ? ["route"] : [];
+    const used = Object.keys(plat).length;
+    const notes = [
+      `<b>${got} of ${n}</b> fit points across nine legs${det ? `, with ${det} detour${det > 1 ? "s" : ""}` : ", and no detours"}.`,
+      `You used <b>${used} different platform${used > 1 ? "s" : ""}</b>. ${used >= 4 ? "That's fragmented discovery in action: the right stop changed with the task." : "Try mixing it up: the best stop changes with the task."}`,
+      "Several answers were equally good on most legs. The skill isn't knowing one right platform, it's reading the intent."
+    ];
+    g.done = true; g.res = { score, notes, badges: alComplete(s, "g1", score, flags) };
+  }
+
+  /* ==========================================================================
+     GAME 02 · GET DISCOVERED · a brand-visibility lab with two live screens
+     ========================================================================== */
+  function g2New() { return { id: "g2", on: [], pub: null, pubs: 0, scan: false, done: false, res: null }; }
+  function g2Calc(s, on) {
+    const D = s.arcade.discover, v = { clar: 0, cred: 0, comm: 0, cons: 0 }, bad = [];
+    let seo = 0;
+    on.forEach((id) => { const x = D.assets.find((a) => a.id === id); Object.keys(x.fx).forEach((k) => { v[k] += x.fx[k]; }); if (x.seo) seo += x.seo; if (x.bad) bad.push(id); });
+    const c = (k) => Math.max(0, v[k]);
+    const vis = c("clar") + c("cons") + c("cred") + seo + (c("comm") > 0 ? 1 : 0);
+    const pos = vis >= 6 ? 1 : vis >= 5 ? 2 : vis >= 4 ? 3 : vis >= 3 ? 4 : vis >= 2 ? 6 : 0;
+    let tier = c("cred") >= 2 && c("comm") >= 1 && c("clar") >= 2 && c("cons") >= 1 ? 3 : c("clar") + c("cred") + c("comm") + c("cons") >= 3 ? 2 : 1;
+    if (bad.length) tier = Math.max(1, tier - 1);
+    return { v, c, bad, seo, pos, tier, on: on.slice() };
+  }
+  function g2Serp(s, R) {
+    const D = s.arcade.discover, has = (id) => R.on.includes(id);
+    const title = has("stuff") ? "Best shampoo bar curly hair best bar shampoo curly | LOOP" : R.c("clar") >= 2 ? "LOOP · Refillable shampoo bars for curly & coily hair" : "LOOP | Home";
+    const snip = R.c("clar") >= 2 ? "Sulphate-free bars for curls and coils. Ingredients, hair types and how to switch, explained. S$18, about 80 washes." : has("stuff") ? "best shampoo bar for curly hair, shampoo bar curly, curly bar best, best curly…" : "Welcome to our website. Shop now.";
+    const stars = has("fake") ? `<span class="g2-stars">5.0★ · 50 reviews</span>` : has("reviews") ? `<span class="g2-stars">4.4★ · 212 reviews</span>` : "";
+    const me = `<li class="g2-r g2-r--me"><span class="mono g2-url">loop.example › shampoo-bars</span><b>${esc(title)}</b>${stars}<p>${esc(snip)}</p></li>`;
+    const list = D.rivals.map((t) => { const [a, b] = t.split(" · "); return `<li class="g2-r"><span class="mono g2-url">${esc(a.toLowerCase().replace(/[^a-z0-9]+/g, "") + ".example")}</span><b>${esc(a)}</b><p>${esc(t.split(" · ").slice(1).join(" · "))}</p></li>`; });
+    if (R.pos) list.splice(R.pos - 1, 0, me);
+    return `<ol class="g2-serp">${list.slice(0, 5).join("")}</ol>${R.pos ? "" : `<p class="g2-miss mono">LOOP isn't on page one yet.</p>`}`;
+  }
+  function g2Ai(s, R) {
+    const has = (id) => R.on.includes(id);
+    const src = [has("press") && "BeautyDesk review", has("thread") && "r/curlyhair", has("page") && "loop.example", has("reviews") && "Retailer reviews", has("guide") && "LOOP switching guide"].filter(Boolean);
+    let t = `<p>For curly hair, people often suggest <b>CurlCo Bar</b> and <b>Bare Bar</b>: both are sulphate-free and gentle on curls.</p>`;
+    if (R.tier === 2) t += `<p><b class="g2-me">LOOP</b> comes up too, though there's not much independent information about it yet.</p>`;
+    if (R.tier === 3) t += `<p><b class="g2-me">LOOP</b> is a strong option: an independent beauty editor tested it on three hair types, and people in curly-hair communities say the switch takes about two weeks. It's described the same way across its site and stores, so it's easy to compare.</p>`;
+    if (has("fake")) t += `<p class="g2-warn">Note: many of LOOP's reviews look unusually similar, so treat them with care.</p>`;
+    if (has("claim")) t += `<p class="g2-warn">LOOP's “dermatologists' #1 pick” claim couldn't be verified.</p>`;
+    return `<div class="g2-ans">${t}</div>${R.tier >= 2 && src.length ? `<p class="g2-src"><span class="mono">Sources</span>${src.map((x) => `<span>${esc(x)}</span>`).join("")}</p>` : ""}`;
+  }
+  function g2Body(s) {
+    const D = s.arcade.discover, g = Z.g, L = g2Calc(s, g.on), P = g.pub, left = D.slots - g.on.length;
+    const meter = (d) => { const n = L.v[d.id]; return `<div class="g2-m${n < 0 ? " is-neg" : n >= 2 ? " is-ok" : ""}"><span class="mono">${esc(d.k)}</span><i style="--w:${Math.max(0, Math.min(4, n)) * 25}%"></i><b class="mono">${n > 0 ? "+" + n : n}</b></div>`; };
+    const tierTxt = P ? ["", "Not mentioned", "Mentioned in passing", "Recommended, with sources"][P.tier] : "Not crawled yet";
+    return `<div class="g2">
+      <div class="g2-brief"><p><b>${esc(D.brand)}</b> makes ${esc(D.what)}. The product is great; the internet has never heard of it. Pick up to <b>${D.slots}</b> moves, publish, and watch two screens react.</p>
+        <p class="mono g2-left">${left} move${left === 1 ? "" : "s"} left · published ${g.pubs}×</p></div>
+      <div class="g2-lab">
+        <div class="g2-deck" role="group" aria-label="Information assets">
+          ${D.assets.map((a) => { const on = g.on.includes(a.id);
+            return `<button class="g2-a g2-a--${a.kind.toLowerCase()}${on ? " is-on" : ""}" data-action="z-g2a" data-id="${a.id}" data-fk="a-${a.id}" aria-pressed="${on}" ${!on && left <= 0 ? "disabled" : ""}><span class="mono">${esc(a.kind)}</span><b>${esc(a.k)}</b><span class="g2-a__p">${esc(a.p)}</span><em class="mono">${on ? "In ✓" : "Add +"}</em></button>`; }).join("")}
+        </div>
+        <div class="g2-side">
+          <div class="g2-meters"><p class="mono al-k">Live signals · from your current picks</p>${D.dims.map(meter).join("")}</div>
+          <div class="g2-screens${g.scan ? " is-scan" : ""}">
+            <div class="g2-win g2-win--serp"><div class="g2-chrome"><i></i><i></i><i></i><span class="mono">search.example</span></div>
+              <div class="g2-q"><span aria-hidden="true">⌕</span>${esc(D.query)}</div>
+              ${P ? g2Serp(s, P) : `<p class="g2-empty mono">Publish to see the results page.</p>`}
+              <p class="g2-foot mono">${P ? (P.pos ? `LOOP at position ${P.pos}` : "LOOP: page two or lower") : "Search results · illustrative"}</p></div>
+            <div class="g2-win g2-win--ai"><div class="g2-chrome"><i></i><i></i><i></i><span class="mono">assistant.example</span></div>
+              <div class="g2-ask">${esc(D.query)}?</div>
+              ${P ? g2Ai(s, P) : `<p class="g2-empty mono">Publish to see the AI answer.</p>`}
+              <p class="g2-foot mono">AI answer · ${esc(tierTxt)}</p></div>
+            <div class="g2-scanline" aria-hidden="true"></div>
+          </div>
+          <div class="actions g2-act">
+            <button class="btn btn--pink" data-action="z-g2pub" data-fk="g2pub" ${g.on.length ? "" : "disabled"}>Publish &amp; re-crawl ▸</button>
+            <button class="btn btn--ghost" data-action="z-g2lock" data-fk="g2lock" ${g.pubs ? "" : "disabled"}>Lock the strategy</button>
+          </div>
+        </div>
+      </div>
+      <p class="mono al-note">${esc(D.note)}</p>
+    </div>`;
+  }
+  function g2Finish(s) {
+    const D = s.arcade.discover, g = Z.g, R = g.pub || g2Calc(s, g.on);
+    let score = D.dims.reduce((a, d) => a + (R.v[d.id] >= 2 ? 40 : R.v[d.id] === 1 ? 20 : 0), 0);
+    const clean = !R.bad.length;
+    if (clean && R.tier === 3) score += 40;
+    const weak = D.dims.filter((d) => R.v[d.id] < 2).map((d) => d.k);
+    const notes = [
+      R.tier === 3 ? "<b>Recommended, with sources.</b> The AI answer could describe LOOP because credible, consistent, discussed information existed." : R.tier === 2 ? "<b>Mentioned in passing.</b> Visible, but thin: the answer didn't have enough credible detail to recommend LOOP." : "<b>Not mentioned.</b> Neither screen had much to work with.",
+      R.pos ? `On the results page, LOOP reached position <b>${R.pos}</b>. Search and AI answers rewarded overlapping things: that's why GEO complements SEO.` : "LOOP didn't make page one of the results.",
+      R.bad.length ? `Shady moves (${R.bad.map((id) => esc(D.assets.find((a) => a.id === id).k)).join(", ")}) dented credibility and got called out in the answer.` : "No shady moves. Credibility stayed intact.",
+      weak.length ? `Weakest signals: ${weak.map(esc).join(", ")}. Try another mix next time.` : "All four signals were covered."
+    ];
+    g.done = true; g.res = { score, notes, badges: alComplete(s, "g2", score, clean && R.tier === 3 ? ["found"] : []) };
+  }
+
+  /* ==========================================================================
+     GAME 03 · SPOT THE SPONSORED · tag hotspots in AI conversations
+     ========================================================================== */
+  function g3New() { return { id: "g3", ci: 0, lens: "organic", tags: {}, filed: {}, right: {}, done: false, res: null }; }
+  function g3Item(c, it, g) {
+    const tag = (g.tags[c.id] || {})[it.id], filed = g.filed[c.id], L = tag ? Z.s3l.find((x) => x.id === tag) : null;
+    const ok = filed ? tag === it.ans : null;
+    const fine = it.fine ? `<span class="g3-fine${filed ? " is-uv" : ""}">${filed ? "Paid placement · " : ""}${esc(it.fine)}</span>` : "";
+    let inner = "";
+    if (it.kind === "card") inner = `<span class="g3-card"><span class="g3-card__l mono">${esc(it.label)}</span><span>${esc(it.t)}</span>${fine}</span>`;
+    else if (it.kind === "sources") inner = `<span class="g3-srcs">${esc(it.t)}</span>`;
+    else if (it.kind === "chip") inner = `<span class="g3-chip">${esc(it.t)}</span>`;
+    else if (it.kind === "list") inner = `<span class="g3-list">${it.t.split(" · ").map((x) => `<span>${esc(x)}</span>`).join("")}</span>`;
+    else inner = `<span class="g3-text">${esc(it.t)} ${fine}</span>`;
+    return `<div class="g3-it">
+      <button class="g3-hot g3-hot--${it.kind}${tag ? " is-tagged g3-t--" + tag : ""}${filed ? (ok ? " is-right" : " is-wrong") : ""}" data-action="z-g3tag" data-id="${it.id}" data-fk="h-${c.id}-${it.id}" ${filed ? "disabled" : ""} aria-label="${esc(it.t)}${tag ? `. Tagged: ${esc(L.k)}` : ". Not tagged"}">${inner}${tag ? `<span class="g3-stamp mono">${esc(L.k)}</span>` : ""}</button>
+      ${filed ? `<p class="g3-why${ok ? "" : " is-wrong"}"><b>${ok ? "✓" : "✗ It's " + esc(Z.s3l.find((x) => x.id === it.ans).k) + "."}</b> ${esc(it.why)}</p>` : ""}
+    </div>`;
+  }
+  function g3Body(s) {
+    const D = s.arcade.sponsored, g = Z.g, c = D.cases[g.ci], tags = g.tags[c.id] || {}, n = Object.keys(tags).length, filed = g.filed[c.id];
+    Z.s3l = D.lenses;
+    return `<div class="g3">
+      <ol class="g3-cases">${D.cases.map((x, i) => `<li class="${i === g.ci ? "is-now" : ""}${g.filed[x.id] ? " is-done" : ""}"><span class="mono">Case ${i + 1}</span>${g.filed[x.id] ? `<b>${g.right[x.id]} / ${x.items.length}</b>` : ""}</li>`).join("")}</ol>
+      <div class="g3-desk">
+        <div class="g3-tools" role="group" aria-label="Tagging lens">
+          <p class="mono al-k">1 · Pick a lens</p>
+          ${D.lenses.map((l) => `<button class="g3-lens g3-t--${l.id}${g.lens === l.id ? " is-on" : ""}" data-action="z-g3lens" data-id="${l.id}" data-fk="lens-${l.id}" aria-pressed="${g.lens === l.id}" ${filed ? "disabled" : ""}><b>${esc(l.k)}</b><span>${esc(l.p)}</span></button>`).join("")}
+          <p class="mono al-k">2 · Tap each part of the answer</p>
+          <p class="mono g3-count">${n} / ${c.items.length} tagged</p>
+          ${filed ? "" : `<button class="btn btn--pink" data-action="z-g3file" data-fk="g3file" ${n === c.items.length ? "" : "disabled"}>File the report ▸</button>`}
+        </div>
+        <div class="g3-chat${filed ? " is-xray" : ""}">
+          <div class="g3-chat__bar"><span class="g3-dot"></span><span class="mono">assistant.example · case ${g.ci + 1}</span><span class="mono g3-xr">${filed ? "X-RAY ON" : "Inspect mode"}</span></div>
+          <div class="g3-msg g3-msg--me">${esc(c.q)}</div>
+          <div class="g3-msg g3-msg--ai">${c.items.map((it) => g3Item(c, it, g)).join("")}</div>
+          <div class="g3-sweep" aria-hidden="true"></div>
+        </div>
+      </div>
+      ${filed ? `<div class="g3-next"><p><b>Case ${g.ci + 1}: ${g.right[c.id]} of ${c.items.length} right.</b> ${g.right[c.id] === c.items.length ? "A clean read." : "The X-ray shows what each part really was."}</p>
+        <button class="btn btn--pink" data-action="z-g3next" data-fk="g3next">${g.ci < D.cases.length - 1 ? "Next case ▸" : "Close the investigation ▸"}</button></div>` : ""}
+      <p class="mono al-note">${esc(D.note)}</p>
+    </div>`;
+  }
+  function g3Finish(s) {
+    const D = s.arcade.sponsored, g = Z.g, tot = D.cases.reduce((a, c) => a + g.right[c.id], 0), n = D.cases.reduce((a, c) => a + c.items.length, 0);
+    const score = Math.round((tot / n) * 200), perfect = D.cases.some((c) => g.right[c.id] === c.items.length);
+    const miss = {}; D.cases.forEach((c) => c.items.forEach((it) => { if ((g.tags[c.id] || {})[it.id] !== it.ans) miss[it.ans] = (miss[it.ans] || 0) + 1; }));
+    const worst = Object.keys(miss).sort((a, b) => miss[b] - miss[a])[0];
+    const notes = [
+      `<b>${tot} of ${n}</b> parts tagged correctly across both conversations.`,
+      "Sponsored isn't a dirty word: the labelled, relevant ads were the most useful commercial messages in both answers.",
+      worst ? `Trickiest type for you: <b>${esc(D.lenses.find((l) => l.id === worst).k)}</b>. ${worst === "hidden" ? "Watch for codes, \"featured\" and \"partner\" wording without a clear label." : "Ask: was it paid, and does it match the need?"}` : "You didn't miss a single one."
+    ];
+    g.done = true; g.res = { score, notes, badges: alComplete(s, "g3", score, perfect ? ["detective"] : []) };
+  }
+
+  /* ==========================================================================
+     GAME 04 · THE CREATIVE LAB · split the work between people and AI
+     ========================================================================== */
+  function g4New() { return { id: "g4", assign: {}, sel: null, ran: null, runs: 0, done: false, res: null }; }
+  function g4Calc(s, assign) {
+    const D = s.arcade.lab, v = {};
+    D.dims.forEach((d) => { v[d.id] = D.base; });
+    D.tasks.forEach((t) => { const fx = t.fx[assign[t.id]] || {}; Object.keys(fx).forEach((k) => { v[k] += fx[k]; }); });
+    D.dims.forEach((d) => { v[d.id] = Math.max(0, Math.min(10, v[d.id])); });
+    return { v, assign: Object.assign({}, assign) };
+  }
+  function g4Gauge(d, n, pass) {
+    const a = Math.PI * (1 - n / 10), x = 50 + 38 * Math.cos(a), y = 50 - 38 * Math.sin(a);
+    return `<figure class="g4-g${n >= pass ? " is-ok" : n <= 3 ? " is-low" : ""}"><svg viewBox="0 0 100 58" aria-hidden="true">
+      <path d="M12 50 A38 38 0 0 1 88 50" class="g4-g__bg"/><path d="M${(50 + 38 * Math.cos(Math.PI * (1 - pass / 10))).toFixed(1)} ${(50 - 38 * Math.sin(Math.PI * (1 - pass / 10))).toFixed(1)} A38 38 0 0 1 88 50" class="g4-g__ok"/>
+      <line x1="50" y1="50" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" class="g4-g__n"/><circle cx="50" cy="50" r="4" class="g4-g__c"/></svg>
+      <figcaption><b>${n}</b><span class="mono">${esc(d.k)}</span></figcaption></figure>`;
+  }
+  function g4Poster(s, R) {
+    const D = s.arcade.lab, A = R.assign, local = A.insight !== "ai", vis = A.visual, qc = A.qc;
+    const ready = { human: "6 days", hybrid: "1 day", ai: "3 hours" }[A.resize];
+    return `<div class="g4-poster g4-poster--${vis}">
+      <div class="g4-poster__sky"><span class="g4-moon"></span>${[0, 1, 2].map((i) => `<span class="g4-lan" style="--i:${i}"><i></i></span>`).join("")}</div>
+      <p class="g4-poster__brand mono">Moon &amp; Co.</p>
+      <p class="g4-poster__h">${esc(local ? D.copy.local : D.copy.generic)}</p>
+      <svg class="g4-cake" viewBox="0 0 80 50" aria-hidden="true"><ellipse cx="40" cy="40" rx="34" ry="8" fill="rgba(0,0,0,.18)"/><rect x="10" y="12" width="60" height="26" rx="12" fill="#d99a4e"/><rect x="14" y="14" width="52" height="20" rx="9" fill="#e8b46a"/><circle cx="40" cy="24" r="7" fill="none" stroke="#b97a33" stroke-width="2"/><path d="M33 24h14M40 17v14" stroke="#b97a33" stroke-width="1.5"/></svg>
+      ${vis === "ai" ? `<span class="g4-sticker mono">⚠ one lantern has two handles</span>` : ""}
+      ${qc === "ai" ? `<span class="g4-sticker g4-sticker--b mono">⚠ an awkward pun went live</span>` : ""}
+    </div>
+    <div class="g4-prod"><p class="mono">20 placements · ready in <b>${esc(ready)}</b></p><div class="g4-prod__tiles" style="--sp:${{ human: 0.5, hybrid: 0.12, ai: 0.04 }[A.resize]}s">${"<i></i>".repeat(20)}</div></div>`;
+  }
+  function g4Body(s) {
+    const D = s.arcade.lab, g = Z.g, all = D.tasks.every((t) => g.assign[t.id]), R = g.ran;
+    const card = (t) => `<button class="g4-card${g.sel === t.id ? " is-sel" : ""}${g.assign[t.id] ? " in-" + g.assign[t.id] : ""}" draggable="true" data-action="z-g4card" data-id="${t.id}" data-fk="t-${t.id}" aria-pressed="${g.sel === t.id}"><b>${esc(t.k)}</b><span>${esc(t.p)}</span></button>`;
+    const zone = (id, k) => `<div class="g4-lane g4-lane--${id}" data-lane="${id}">
+      <button class="g4-lane__h" data-action="z-g4lane" data-lane="${id}" data-fk="lane-${id}" ${g.sel ? "" : "aria-disabled=\"true\""}><b>${esc(k)}</b><span class="mono">${g.sel ? "Place here" : id === "tray" ? "To assign" : "Drop or tap"}</span></button>
+      <div class="g4-lane__b">${D.tasks.filter((t) => (g.assign[t.id] || "tray") === id).map(card).join("")}</div></div>`;
+    return `<div class="g4">
+      <div class="g4-top">
+        <div class="g4-brief"><span class="g4-pin" aria-hidden="true"></span><p class="mono">Brief · ${esc(D.brief.client)}</p><p>${esc(D.brief.job)}</p><p class="g4-must"><b>Must:</b> ${esc(D.brief.must)}</p></div>
+        <p class="g4-how">Select a task, then a lane (or drag it). Every task needs a home. Then run the studio and look at the trade-offs. There's more than one good answer.</p>
+      </div>
+      <div class="g4-board">${zone("tray", "Unassigned")}${D.lanes.map((l) => zone(l.id, l.k)).join("")}</div>
+      <div class="g4-studio${R ? " is-ran" : ""}">
+        <div class="g4-studio__l">
+          <div class="actions"><button class="btn btn--pink" data-action="z-g4run" data-fk="g4run" ${all ? "" : "disabled"}>${R ? "Re-run the studio ▸" : "Run the studio ▸"}</button>${R ? `<button class="btn btn--ghost" data-action="z-g4ship" data-fk="g4ship">Ship this campaign</button>` : ""}</div>
+          ${R ? `<div class="g4-dials">${D.dims.map((d) => g4Gauge(d, R.v[d.id], D.pass)).join("")}</div>
+            <ul class="g4-log">${D.tasks.map((t) => `<li class="g4-log--${R.assign[t.id]}"><span class="mono">${esc(t.k)} · ${esc(D.lanes.find((l) => l.id === R.assign[t.id]).k)}</span>${esc(t.say[R.assign[t.id]])}</li>`).join("")}</ul>`
+            : `<p class="g4-empty mono">${all ? "Ready. Run the studio to see the campaign." : `${D.tasks.filter((t) => !g.assign[t.id]).length} task(s) still need a lane.`}</p>`}
+        </div>
+        <div class="g4-studio__r">${R ? g4Poster(s, R) : `<div class="g4-poster g4-poster--empty"><p class="mono">Campaign preview</p></div>`}</div>
+      </div>
+      <p class="mono al-note">${esc(D.note)}</p>
+    </div>`;
+  }
+  function g4Finish(s) {
+    const D = s.arcade.lab, g = Z.g, R = g.ran;
+    let score = 0; D.dims.forEach((d) => { score += Math.round(Math.max(0, Math.min(1, (R.v[d.id] - 3) / (D.pass - 3))) * 50); });
+    const green = D.dims.every((d) => R.v[d.id] >= D.pass), low = D.dims.filter((d) => R.v[d.id] < D.pass);
+    const lanes = {}; D.tasks.forEach((t) => { lanes[R.assign[t.id]] = (lanes[R.assign[t.id]] || 0) + 1; });
+    const notes = [
+      green ? "<b>Every dial in the green.</b> Fast where it could be, human where it mattered." : `<b>Below target on ${low.map((d) => esc(d.k.toLowerCase())).join(", ")}.</b> ${low.some((d) => d.id === "speed") ? "Some repetitive work could be automated. " : ""}${low.some((d) => d.id === "rel" || d.id === "trust") ? "Insight and the final check lean on people. " : ""}`,
+      `Your split: ${D.lanes.map((l) => `${lanes[l.id] || 0} ${esc(l.k.toLowerCase())}`).join(", ")}. ${lanes.hybrid ? "Hybrid work tends to keep speed without losing judgement." : "No hybrid tasks: often the sweet spot is in between."}`,
+      "Cheap and scalable isn't the same as effective. The dials are illustrative, but the trade-offs are real."
+    ];
+    g.done = true; g.res = { score, notes, badges: alComplete(s, "g4", score, green ? ["hybrid"] : []) };
+  }
+
+  /* ==========================================================================
+     GAME 05 · FEED FRENZY · launch creative into a broad, automated feed
+     ========================================================================== */
+  const G5_COL = ["pink", "cobalt", "mint"];
+  function g5New() { return { id: "g5", slot: 0, ads: [{ dir: null, open: null }, { dir: null, open: null }, { dir: null, open: null }], run: null, test: null, tested: false, phase: "build", done: false, res: null }; }
+  function g5Aff(D, ad, need) {
+    const d = D.directions.find((x) => x.id === ad.dir), o = D.openings.find((x) => x.id === ad.open);
+    return ((d && d.aff[need]) || 0) + ((o && o.aff[need]) || 0);
+  }
+  function g5Run(s, ads) {
+    const D = s.arcade.feed, per = D.crowd / D.needs.length, users = [];
+    for (let u = 0; u < D.crowd; u++) {
+      const need = D.needs[Math.floor(u / per)].id;
+      let bi = 0, ba = -1; ads.forEach((ad, i) => { const a = g5Aff(D, ad, need); if (a > ba) { ba = a; bi = i; } });
+      users.push({ need, ad: bi, aff: ba });
+    }
+    const byAd = ads.map((ad, i) => { const mine = users.filter((x) => x.ad === i); return { reach: mine.length, eng: mine.filter((x) => x.aff >= 2).length, strong: mine.filter((x) => x.aff >= 3).length, needs: D.needs.filter((n) => mine.some((x) => x.need === n.id && x.aff >= 2)).map((n) => n.id) }; });
+    const cover = D.needs.filter((n) => users.some((x) => x.need === n.id && x.aff >= 2)).map((n) => n.id);
+    const distinct = new Set(ads.map((a) => a.dir)).size;
+    return { users, byAd, cover, distinct, eng: users.filter((x) => x.aff >= 2).length, ads: ads.map((a) => Object.assign({}, a)) };
+  }
+  function g5Scene(dir) {
+    const fan = `<g class="g5-fan"><circle cx="60" cy="40" r="16" fill="#F5F1E8"/><circle cx="60" cy="40" r="11" fill="none" stroke="#292A2E" stroke-width="2" stroke-dasharray="4 3"/><circle cx="60" cy="40" r="3" fill="#292A2E"/><path d="M60 56v10" stroke="#F5F1E8" stroke-width="4"/></g>`;
+    const wind = `<path class="g5-wind" d="M82 30c8 0 8 6 16 6M82 40c10 0 10 6 20 6M82 50c8 0 8 6 16 6" fill="none" stroke="#F5F1E8" stroke-width="2.5" stroke-linecap="round"/>`;
+    const sun = `<circle cx="20" cy="16" r="9" fill="#FFD36B"/>`;
+    const extra = {
+      humour: `<path d="M30 58q8 6 16 0" stroke="#292A2E" stroke-width="2.5" fill="none"/><circle cx="32" cy="50" r="2.5" fill="#292A2E"/><circle cx="44" cy="50" r="2.5" fill="#292A2E"/><path d="M48 44q3 4 0 7" stroke="#64DCC0" stroke-width="2.5" fill="none"/>`,
+      demo: `<rect x="14" y="56" width="30" height="8" rx="2" fill="none" stroke="#F5F1E8" stroke-width="2"/><rect x="16" y="58" width="22" height="4" fill="#64DCC0"/><text x="14" y="52" font-size="7" font-family="monospace" fill="#F5F1E8">12H</text>`,
+      relatable: `<rect x="8" y="30" width="40" height="34" rx="4" fill="none" stroke="#F5F1E8" stroke-width="2"/><path d="M8 44h40M18 30v34M38 30v34" stroke="#F5F1E8" stroke-width="1.2" opacity=".6"/>`,
+      story: `<path d="M12 64h36l-4-14H16z" fill="#F5F1E8" opacity=".9"/><circle cx="30" cy="40" r="7" fill="#F5F1E8"/>`,
+      episodic: `<rect x="10" y="48" width="12" height="12" fill="#F5F1E8"/><rect x="25" y="48" width="12" height="12" fill="#F5F1E8" opacity=".6"/><rect x="40" y="48" width="12" height="12" fill="#F5F1E8" opacity=".3"/><text x="13" y="57" font-size="7" font-family="monospace" fill="#292A2E">1</text>`
+    }[dir] || "";
+    return `<svg class="g5-scene" viewBox="0 0 120 72" aria-hidden="true">${sun}${extra}${fan}${wind}</svg>`;
+  }
+  function g5Post(s, ad, i, o = {}) {
+    const D = s.arcade.feed, d = D.directions.find((x) => x.id === ad.dir), op = D.openings.find((x) => x.id === ad.open);
+    const over = !op ? "" : { product: "PUFF Mini · 12h battery", problem: "34°C. 8.15am. Again.", person: "This is Jun." }[op.id];
+    const RB = o.R ? o.R.byAd[i] : null;
+    return `<article class="g5-post g5-post--${G5_COL[i]}${d ? "" : " is-empty"}">
+      <header><span class="g5-av">${"ABC"[i]}</span><b>PUFF Mini</b><span class="mono">Sponsored</span></header>
+      <div class="g5-media g5-media--${d ? d.id : "none"}">${d ? g5Scene(d.id) : `<p class="mono">Ad ${"ABC"[i]} · pick a direction</p>`}${over ? `<span class="g5-over">${esc(over)}</span>` : ""}
+        ${RB ? `<span class="g5-burst" aria-hidden="true">${"<i></i>".repeat(Math.min(8, RB.strong + 1))}</span>` : ""}</div>
+      <p class="g5-cap">${d ? esc(d.line) : "&nbsp;"}</p>
+      <footer class="mono">${d ? `${esc(d.k)}${op ? " · " + esc(op.k) : ""}` : "Empty slot"}${RB ? ` · <b>${fmt(RB.eng * 120 + RB.strong * 80)}</b> reactions*` : ""}</footer>
+    </article>`;
+  }
+  function g5Crowd(s, R) {
+    const D = s.arcade.feed, per = D.crowd / D.needs.length;
+    return `<div class="g5-crowd">${D.needs.map((n, ni) => `<div class="g5-cl g5-cl--${n.c}"><span class="mono g5-cl__k">${esc(n.who)}<br><b>${esc(n.k)}</b></span><div class="g5-cl__dots">${R.users.slice(ni * per, ni * per + per).map((u, k) => `<i class="g5-u a${u.ad} f${Math.min(3, u.aff)}" style="--d:${(ni * per + k) * 40}ms"></i>`).join("")}</div>
+      <span class="mono g5-cl__by">${R.cover.includes(n.id) ? `Found by Ad ${"ABC"[R.users[ni * per].ad]}` : "Not reached"}</span></div>`).join("")}</div>`;
+  }
+  function g5Body(s) {
+    const D = s.arcade.feed, g = Z.g, ad = g.ads[g.slot], full = g.ads.every((a) => a.dir && a.open), R = g.run;
+    if (g.phase === "build") return `<div class="g5">
+      <div class="g5-brief"><p><b>${esc(D.product.name)}</b>, ${esc(D.product.what)}, ${esc(D.product.price)}. One product, a broad audience and an automated delivery engine. Build three ads; the engine decides who sees which.</p></div>
+      <div class="g5-build">
+        <div class="g5-phone"><div class="g5-phone__notch"></div><div class="g5-phone__feed">${g.ads.map((a, i) => g5Post(s, a, i)).join("")}</div></div>
+        <div class="g5-ctl">
+          <div class="g5-slots" role="tablist" aria-label="Ads">${g.ads.map((a, i) => `<button role="tab" class="g5-slot g5-slot--${G5_COL[i]}${g.slot === i ? " is-on" : ""}" aria-selected="${g.slot === i}" data-action="z-g5slot" data-i="${i}" data-fk="slot-${i}"><b>Ad ${"ABC"[i]}</b><span class="mono">${a.dir ? esc(D.directions.find((x) => x.id === a.dir).k) : "empty"}</span></button>`).join("")}</div>
+          <p class="mono al-k">1 · Creative direction for Ad ${"ABC"[g.slot]}</p>
+          <div class="g5-dirs">${D.directions.map((d) => `<button class="g5-dir${ad.dir === d.id ? " is-on" : ""}" data-action="z-g5dir" data-id="${d.id}" data-fk="dir-${d.id}" aria-pressed="${ad.dir === d.id}"><b>${esc(d.k)}</b><span>“${esc(d.line)}”</span></button>`).join("")}</div>
+          <p class="mono al-k">2 · The first two seconds</p>
+          <div class="g5-opens">${D.openings.map((o) => `<button class="g5-open${ad.open === o.id ? " is-on" : ""}" data-action="z-g5open" data-id="${o.id}" data-fk="open-${o.id}" aria-pressed="${ad.open === o.id}"><b>${esc(o.k)}</b><span>${esc(o.p)}</span></button>`).join("")}</div>
+          <button class="btn btn--pink btn--big g5-launch" data-action="z-g5launch" data-fk="g5launch" ${full ? "" : "disabled"}>${full ? "Launch into the feed ▸" : `Fill all three ads · ${g.ads.filter((a) => a.dir && a.open).length} / 3`}</button>
+        </div>
+      </div>
+      <p class="mono al-note">${esc(D.note)}</p>
+    </div>`;
+    const T = g.test;
+    const dup = g.ads.length - R.distinct, miss = D.needs.filter((n) => !R.cover.includes(n.id));
+    const tip = miss.map((n) => { const best = D.directions.slice().sort((a, b) => (b.aff[n.id] || 0) - (a.aff[n.id] || 0))[0]; return `${esc(n.who)} (“${esc(n.k)}”) → try ${esc(best.k.toLowerCase())}`; });
+    return `<div class="g5 g5--live">
+      <div class="g5-live">
+        <div class="g5-phone g5-phone--live"><div class="g5-phone__notch"></div><div class="g5-phone__feed g5-scroll">${R.ads.map((a, i) => g5Post(s, a, i, { R })).join("")}${R.ads.map((a, i) => g5Post(s, a, i, { R })).join("")}</div></div>
+        <div class="g5-out">
+          <p class="mono al-k">Delivery engine · ${D.crowd} people · broad audience · illustrative</p>
+          ${g5Crowd(s, R)}
+          <div class="g5-sum">
+            <div><b>${R.cover.length}</b><span class="mono">of ${D.needs.length} needs reached</span></div>
+            <div><b>${R.distinct}</b><span class="mono">distinct directions</span></div>
+            <div><b>${R.eng}</b><span class="mono">of ${D.crowd} engaged*</span></div>
+          </div>
+          <ul class="g5-notes">
+            ${R.byAd.map((b, i) => `<li class="g5-n--${G5_COL[i]}"><b>Ad ${"ABC"[i]}</b> · ${esc(D.directions.find((x) => x.id === R.ads[i].dir).k)}: ${b.reach ? `shown to ${b.reach}, ${b.eng} engaged${b.needs.length ? ` (${b.needs.map((id) => esc(D.needs.find((n) => n.id === id).who)).join(", ")})` : ""}` : "the engine barely used it: another ad fitted everyone better"}.</li>`).join("")}
+            ${dup ? `<li class="g5-n--warn">Two ads told the same story, so they competed for the same people.</li>` : ""}
+            ${tip.length ? `<li class="g5-n--warn">Unreached: ${tip.join(" · ")}</li>` : `<li class="g5-n--ok">Every need found an ad that spoke to it. That's creative doing the targeting.</li>`}
+          </ul>
+        </div>
+      </div>
+      <div class="g5-test">
+        <h3>Test one change</h3>
+        <p>Pick an ad and change <b>one</b> thing. Same audience, two versions, one lesson.</p>
+        <div class="g5-test__row">
+          <div class="g5-seg" role="group" aria-label="Ad to test">${R.ads.map((a, i) => `<button class="g5-seg__b${T && T.i === i ? " is-on" : ""}" data-action="z-g5tslot" data-i="${i}" data-fk="ts-${i}" aria-pressed="${!!(T && T.i === i)}">Ad ${"ABC"[i]}</button>`).join("")}</div>
+          ${T ? `<div class="g5-seg" role="group" aria-label="What to change">${["open", "dir"].map((f) => `<button class="g5-seg__b${T.f === f ? " is-on" : ""}" data-action="z-g5tfield" data-f="${f}" data-fk="tf-${f}" aria-pressed="${T.f === f}">${f === "open" ? "Opening" : "Direction"}</button>`).join("")}</div>` : ""}
+        </div>
+        ${T && T.f ? `<div class="g5-seg g5-seg--wrap" role="group" aria-label="New value">${(T.f === "open" ? D.openings : D.directions).filter((x) => x.id !== R.ads[T.i][T.f]).map((x) => `<button class="g5-seg__b${T.v === x.id ? " is-on" : ""}" data-action="z-g5tval" data-id="${x.id}" data-fk="tv-${x.id}" aria-pressed="${T.v === x.id}">${esc(x.k)}</button>`).join("")}</div>` : ""}
+        ${T && T.v && !T.res ? `<button class="btn btn--pink" data-action="z-g5test" data-fk="g5test">Run the A/B test ▸</button>` : ""}
+        ${T && T.res ? `<div class="g5-ab"><p class="mono al-k">A/B result · same ${D.crowd} people · illustrative</p>
+          <div class="g5-ab__bars"><div><span class="mono">A · current</span><i style="--w:${(T.res.a / D.crowd) * 100}%"></i><b>${T.res.a}</b></div><div><span class="mono">B · ${esc(T.res.label)}</span><i style="--w:${(T.res.b / D.crowd) * 100}%"></i><b>${T.res.b}</b></div></div>
+          <p>${T.res.b > T.res.a ? `B engaged more people. Because only ${T.f === "open" ? "the opening" : "the direction"} changed, you know what caused it, for this audience, this time.` : T.res.b < T.res.a ? "The current version held up. A losing test is still a lesson." : "No difference. Sometimes the change you thought mattered doesn't."}</p>
+          ${T.res.b > T.res.a && !T.kept ? `<button class="btn btn--ghost" data-action="z-g5keep" data-fk="g5keep">Keep version B and relaunch</button>` : ""}</div>` : ""}
+        <div class="actions"><button class="btn btn--ghost" data-action="z-g5edit" data-fk="g5edit">Rework the ads</button><button class="btn btn--pink" data-action="z-g5wrap" data-fk="g5wrap">Wrap the campaign ▸</button></div>
+      </div>
+      <p class="mono al-note">* ${esc(D.note)}</p>
+    </div>`;
+  }
+  function g5Finish(s) {
+    const D = s.arcade.feed, g = Z.g, R = g.run;
+    const score = Math.min(200, R.cover.length * 24 + (R.distinct === 3 ? 40 : R.distinct === 2 ? 20 : 0) + (g.tested ? 40 : 0));
+    const notes = [
+      `<b>${R.cover.length} of ${D.needs.length} audience needs</b> reached with ${R.distinct} distinct direction${R.distinct > 1 ? "s" : ""}.`,
+      "Nobody picked audiences by hand. The engine matched people to the ad that suited them, so your creative range set the limits of who you could reach.",
+      g.tested ? "You ran a clean test, changing one thing. Automation delivers; people still decide what to try next." : "You skipped the A/B test. Experimentation is the part automation can't do for you."
+    ];
+    g.done = true; g.res = { score, notes, badges: alComplete(s, "g5", score, R.distinct === 3 && R.cover.length >= 4 ? ["feed"] : []) };
+  }
+
+  /* ---------- rendering and actions ---------- */
+  function alInner(s) {
+    if (Z.view === "final") return alFinal(s);
+    if (Z.view === "hub" || !Z.g) return alHub(s);
+    const gid = Z.g.id, body = { g1: g1Body, g2: g2Body, g3: g3Body, g4: g4Body, g5: g5Body }[gid];
+    return alFrame(s, gid, Z.g.done ? alResult(s, gid, Z.g.res) : body(s));
+  }
+  function arcadeShell(s) {
+    if (!Z || Z.sid !== s.id) newArcade(s);
+    return `<section class="game game--algo" aria-labelledby="game-h" data-session="${esc(s.id)}" data-view="${esc(Z.view === "game" ? Z.g.id : Z.view)}">
+      <div class="al-bgfx" aria-hidden="true"></div>
+      <div class="wrap game__wrap"><div class="game__frame al-frame" id="game">${alInner(s)}</div></div>
+    </section>`;
+  }
+  function alRender(focusSel, top) {
+    const s = byId(Z.sid), el = document.getElementById("game");
+    if (!el) return;
+    const arena = el.closest(".game"); if (arena) arena.dataset.view = Z.view === "game" ? Z.g.id : Z.view;
+    el.innerHTML = alInner(s);
+    updateHeaderStat();
+    const tabs = document.querySelector(".tabs__stat"); if (tabs) tabs.textContent = tabStat(s);
+    const tok = el.querySelector(".g1-token[data-tx]");
+    if (tok) requestAnimationFrame(() => requestAnimationFrame(() => { tok.style.left = tok.dataset.tx + "%"; tok.style.top = tok.dataset.ty + "%"; }));
+    const f = focusSel ? el.querySelector(focusSel) : null;
+    if (f) f.focus({ preventScroll: true });
+    if (top || !f) {
+      const h = el.querySelector("#game-h, #al-res-h");
+      if (!focusSel && h) h.focus({ preventScroll: true });
+      const tp = el.getBoundingClientRect().top;
+      if (top || tp < 60 || tp > window.innerHeight * 0.6) window.scrollTo({ top: window.scrollY + tp - 80, behavior: reduceMotion() ? "auto" : "smooth" });
+    }
+  }
+  function alStart(s, gid) { Z.view = "game"; Z.g = { g1: g1New, g2: g2New, g3: g3New, g4: g4New, g5: g5New }[gid](); }
+  function zAction(a, t, s) {
+    if (!Z || Z.sid !== s.id) return;
+    const g = Z.g, fk = t.dataset.fk ? `[data-fk="${t.dataset.fk}"]` : null;
+    if (a === "z-sound") { SFX.set(!SFX.on); if (SFX.on) alSfx("toggle"); announce(`Sound effects ${SFX.on ? "on" : "off"}.`); return alRender('[data-fk="zsound"]'); }
+    if (a === "z-hub") { Z.view = "hub"; Z.g = null; alSfx("tap"); return alRender(null, true); }
+    if (a === "z-final") { if (!alAllDone(s)) return; Z.view = "final"; Z.g = null; alSfx("finish"); return alRender(null, true); }
+    if (a === "z-open") { alStart(s, t.dataset.g); alSfx("stage"); return alRender(null, true); }
+    if (a === "z-replay") { if (g) { alStart(s, g.id); alSfx("stage"); } return alRender(null, true); }
+    if (!g || g.done) return;
+    const fin = (fn) => { fn(s); alSfx(g.res.badges.length ? "badge" : "finish"); return alRender("#al-res-h", true); };
+    /* g1 */
+    if (a === "z-g1st") {
+      const D = s.arcade.search, m = D.missions[g.mi], legs = g.legs[g.mi]; if (legs.length >= m.legs.length) return;
+      const need = m.legs[legs.length].need; legs.push(t.dataset.id); g.last = { id: t.dataset.id, need };
+      const f = D.needs[need].fit[t.dataset.id];
+      alSfx(f === 3 ? "ok" : f === 2 ? "pick" : "bad"); announce(`${G1_LBL[f]}. ${D.needs[need].why[t.dataset.id]}`);
+      return alRender(legs.length >= m.legs.length ? '[data-fk="g1next"]' : fk);
+    }
+    if (a === "z-g1next") {
+      if (g.mi < s.arcade.search.missions.length - 1) { g.mi += 1; g.last = null; alSfx("stage"); return alRender(null, true); }
+      return fin(g1Finish);
+    }
+    /* g2 */
+    if (a === "z-g2a") {
+      const id = t.dataset.id, i = g.on.indexOf(id);
+      if (i >= 0) g.on.splice(i, 1); else if (g.on.length < s.arcade.discover.slots) g.on.push(id); else return;
+      alSfx("pick"); return alRender(fk);
+    }
+    if (a === "z-g2pub") {
+      if (!g.on.length) return;
+      const prev = g.pub; g.pub = g2Calc(s, g.on); g.pubs += 1; g.scan = true;
+      alSfx(prev && g.pub.tier > prev.tier ? "unlock" : g.pub.bad.length ? "bad" : "ok");
+      announce(`Re-crawled. AI answer: ${["", "not mentioned", "mentioned in passing", "recommended with sources"][g.pub.tier]}. Results position: ${g.pub.pos || "not on page one"}.`);
+      alRender(fk); setTimeout(() => { if (Z && Z.g === g) { g.scan = false; const w = document.querySelector(".g2-screens"); if (w) w.classList.remove("is-scan"); } }, 1100);
+      return;
+    }
+    if (a === "z-g2lock") { if (!g.pubs) return; return fin(g2Finish); }
+    /* g3 */
+    if (a === "z-g3lens") { g.lens = t.dataset.id; alSfx("tap"); return alRender(fk); }
+    if (a === "z-g3tag") {
+      const c = s.arcade.sponsored.cases[g.ci]; if (g.filed[c.id]) return;
+      const tags = (g.tags[c.id] = g.tags[c.id] || {});
+      if (tags[t.dataset.id] === g.lens) delete tags[t.dataset.id]; else tags[t.dataset.id] = g.lens;
+      alSfx("pick"); return alRender(fk);
+    }
+    if (a === "z-g3file") {
+      const c = s.arcade.sponsored.cases[g.ci], tags = g.tags[c.id] || {}; if (Object.keys(tags).length < c.items.length) return;
+      g.filed[c.id] = true; g.right[c.id] = c.items.filter((it) => tags[it.id] === it.ans).length;
+      alSfx(g.right[c.id] === c.items.length ? "filed" : "unlock"); announce(`Report filed. ${g.right[c.id]} of ${c.items.length} right.`);
+      return alRender('[data-fk="g3next"]');
+    }
+    if (a === "z-g3next") {
+      if (g.ci < s.arcade.sponsored.cases.length - 1) { g.ci += 1; g.lens = "organic"; alSfx("stage"); return alRender(null, true); }
+      return fin(g3Finish);
+    }
+    /* g4 */
+    if (a === "z-g4card") { g.sel = g.sel === t.dataset.id ? null : t.dataset.id; alSfx("tap"); return alRender(fk); }
+    if (a === "z-g4lane") {
+      if (!g.sel) return;
+      const lane = t.dataset.lane, id = g.sel; if (lane === "tray") delete g.assign[id]; else g.assign[id] = lane;
+      g.sel = null; alSfx("pick"); return alRender(`[data-fk="t-${id}"]`);
+    }
+    if (a === "z-g4run") {
+      if (!s.arcade.lab.tasks.every((x) => g.assign[x.id])) return;
+      g.ran = g4Calc(s, g.assign); g.runs += 1; g.sel = null;
+      const ok = s.arcade.lab.dims.every((d) => g.ran.v[d.id] >= s.arcade.lab.pass);
+      alSfx(ok ? "unlock" : "ok"); announce(`Studio run. ${s.arcade.lab.dims.map((d) => `${d.k} ${g.ran.v[d.id]}`).join(", ")}.`);
+      return alRender('[data-fk="g4ship"]');
+    }
+    if (a === "z-g4ship") { if (!g.ran) return; g.ran = g4Calc(s, g.assign); return fin(g4Finish); }
+    /* g5 */
+    if (a === "z-g5slot") { g.slot = +t.dataset.i; alSfx("tap"); return alRender(fk); }
+    if (a === "z-g5dir" || a === "z-g5open") {
+      const ad = g.ads[g.slot]; ad[a === "z-g5dir" ? "dir" : "open"] = t.dataset.id; alSfx("pick");
+      if (ad.dir && ad.open && g.slot < 2 && !(g.ads[g.slot + 1].dir)) { g.slot += 1; return alRender(`[data-fk="slot-${g.slot}"]`); }
+      return alRender(fk);
+    }
+    if (a === "z-g5launch") {
+      if (!g.ads.every((x) => x.dir && x.open)) return;
+      g.run = g5Run(s, g.ads); g.phase = "live"; g.test = null; alSfx("stage");
+      announce(`Launched. ${g.run.cover.length} of ${s.arcade.feed.needs.length} audience needs reached.`);
+      return alRender(null, true);
+    }
+    if (a === "z-g5edit") { g.phase = "build"; g.test = null; alSfx("tap"); return alRender(null, true); }
+    if (a === "z-g5tslot") { g.test = { i: +t.dataset.i, f: null, v: null, res: null }; alSfx("tap"); return alRender(fk); }
+    if (a === "z-g5tfield") { if (!g.test) return; g.test.f = t.dataset.f; g.test.v = null; g.test.res = null; alSfx("tap"); return alRender(fk); }
+    if (a === "z-g5tval") { if (!g.test || !g.test.f) return; g.test.v = t.dataset.id; g.test.res = null; alSfx("pick"); return alRender(fk); }
+    if (a === "z-g5test") {
+      const T = g.test, D = s.arcade.feed; if (!T || !T.v) return;
+      const A0 = g.run.ads[T.i], B0 = Object.assign({}, A0, { [T.f]: T.v }), per = D.crowd / D.needs.length;
+      const cnt = (ad) => D.needs.reduce((acc, n) => acc + (g5Aff(D, ad, n.id) >= 2 ? per : 0), 0);
+      T.res = { a: cnt(A0), b: cnt(B0), label: (T.f === "open" ? D.openings : D.directions).find((x) => x.id === T.v).k };
+      g.tested = true; alSfx(T.res.b > T.res.a ? "ok" : "pick");
+      return alRender('[data-fk="g5keep"]');
+    }
+    if (a === "z-g5keep") {
+      const T = g.test; if (!T || !T.res) return;
+      g.ads[T.i][T.f] = T.v; g.run = g5Run(s, g.ads); T.kept = true; alSfx("unlock"); return alRender(null, true);
+    }
+    if (a === "z-g5wrap") return fin(g5Finish);
+  }
+  /* drag and drop for the creative lab (tap-to-place is the accessible default) */
+  app.addEventListener("dragstart", (e) => {
+    const c = e.target.closest && e.target.closest(".g4-card"); if (!c || !Z || !Z.g || Z.g.id !== "g4") return;
+    e.dataTransfer.setData("text/plain", c.dataset.id); e.dataTransfer.effectAllowed = "move";
+    setTimeout(() => c.classList.add("is-drag"), 0);
+  });
+  app.addEventListener("dragend", (e) => { const c = e.target.closest && e.target.closest(".g4-card"); if (c) c.classList.remove("is-drag"); });
+  ["dragenter", "dragover"].forEach((ev) => app.addEventListener(ev, (e) => {
+    const l = e.target.closest && e.target.closest(".g4-lane"); if (!l || !Z || !Z.g || Z.g.id !== "g4") return;
+    e.preventDefault(); l.classList.add("is-over");
+  }));
+  app.addEventListener("dragleave", (e) => { const l = e.target.closest && e.target.closest(".g4-lane"); if (l && !l.contains(e.relatedTarget)) l.classList.remove("is-over"); });
+  app.addEventListener("drop", (e) => {
+    const l = e.target.closest && e.target.closest(".g4-lane"); if (!l || !Z || !Z.g || Z.g.id !== "g4" || Z.g.done) return;
+    e.preventDefault(); const id = e.dataTransfer.getData("text/plain"); if (!id) return;
+    if (l.dataset.lane === "tray") delete Z.g.assign[id]; else Z.g.assign[id] = l.dataset.lane;
+    Z.g.sel = null; alSfx("pick"); alRender(`[data-fk="t-${id}"]`);
+  });
+
+  /* ==========================================================================
+     SESSION 05 · LEARN visuals (special blocks al-*)
+     ========================================================================== */
+  function alSup(t) { return `<p class="al-supp"><span class="mono">Supplementary</span>${esc(t.replace(/^Supplementary:\s*/, ""))}</p>`; }
+  function alLearn(kind, s) {
+    const L = s.learnArt;
+    if (kind === "al-discovery") {
+      const D = L.discovery, n0 = D.needs[0].id;
+      const mock = {
+        google: `<span class="alx-sb"><i>⌕</i>beach wedding outfit ideas</span><span class="alx-ln"></span><span class="alx-ln alx-ln--s"></span><span class="alx-ln"></span>`,
+        tiktok: `<span class="alx-vid"><span class="alx-play">▶</span><span class="alx-cap mono">#outfitcheck</span></span>`,
+        reddit: `<span class="alx-th"><b>r/espresso</b>Six months in: honest review</span><span class="alx-th alx-th--r">“Worth it, but descale often.”</span>`,
+        ai: `<span class="alx-q">Two-day Penang plan under S$150?</span><span class="alx-a">Day 1: street food in George Town…</span>`
+      };
+      return `<div class="al-w al-disc" data-w="disc">
+        <p class="al-source"><span class="mono">About these notes</span>${esc(L.source)}</p>
+        <div class="al-disc__needs" role="group" aria-label="What does the person need?"><p class="mono">What do they need right now?</p>
+          ${D.needs.map((n, i) => `<button class="al-need${i === 0 ? " is-on" : ""}" data-al="need" data-id="${n.id}" aria-pressed="${i === 0}"><b>${esc(n.k)}</b><span>${esc(n.p)}</span></button>`).join("")}</div>
+        <div class="al-orbit">
+          <svg class="al-orbit__rings" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><ellipse cx="50" cy="50" rx="44" ry="40"/><ellipse cx="50" cy="50" rx="30" ry="26"/>
+            ${D.platforms.map((p, i) => `<line class="al-orbit__ray${p.fit.includes(n0) ? " is-fit" : ""}" data-p="${p.id}" x1="50" y1="50" x2="${[18, 82, 18, 82][i]}" y2="${[22, 22, 78, 78][i]}"/>`).join("")}</svg>
+          <div class="al-orbit__me"><span class="al-orbit__pulse"></span><b>You</b><span class="mono" data-al-need>${esc(D.needs[0].k)}</span></div>
+          ${D.platforms.map((p, i) => `<div class="al-plat al-plat--${p.id} al-plat--q${i}${p.fit.includes(n0) ? " is-fit" : ""}" data-p="${p.id}" data-fit="${p.fit.join(" ")}"><div class="al-plat__ui">${mock[p.id]}</div><p><b>${esc(p.name)}</b><span class="mono">${esc(p.kind)}</span></p><em class="mono">Good fit</em></div>`).join("")}
+        </div>
+        <p class="al-big">${esc(D.insight)}</p>
+        <p class="mono al-note">${esc(D.note)}</p>${alSup(D.sup)}
+      </div>`;
+    }
+    if (kind === "al-geo") {
+      const D = L.geo;
+      const serp = (strong) => `<ol class="alg-serp">${[["CurlCo Bar", "Sulphate-free bar for curls"], ["BeautyDesk", "Shampoo bars for curly hair: 12 tested"], ["r/curlyhair", "Has anyone switched to a bar?"], ["Bare Bar", "Plastic-free haircare"]].map((r, i) => `<li${strong && i === 0 ? ' class="is-me"' : ""}><b>${strong && i === 0 ? "LOOP · Shampoo bars for curly &amp; coily hair" : esc(r[0])}</b><span>${strong && i === 0 ? "Sulphate-free · S$18 · how to switch, explained" : esc(r[1])}</span></li>`).join("")}${strong ? "" : `<li class="is-me is-far"><b>LOOP | Home</b><span>Page 2 · “Welcome to our website.”</span></li>`}</ol>`;
+      const ai = (strong) => strong ? `<p>Popular picks include CurlCo Bar and Bare Bar. <mark>LOOP</mark> is also well regarded: an independent editor tested it on three hair types, and curly-hair communities say the switch takes about two weeks.</p><p class="alg-src"><span>BeautyDesk</span><span>r/curlyhair</span><span>loop.example</span></p>` : `<p>Popular picks include CurlCo Bar and Bare Bar. Both are sulphate-free and gentle on curls.</p><p class="alg-none mono">LOOP isn't mentioned.</p>`;
+      return `<div class="al-w al-geo" data-w="geo" data-state="weak">
+        <div class="alg-defs">${D.defs.map((d) => `<div class="alg-def alg-def--${d.k.toLowerCase()}"><b>${esc(d.k)}</b><span class="mono">${esc(d.h)}</span><p>${esc(d.p)}</p></div>`).join(`<span class="alg-vs" aria-hidden="true">+</span>`)}</div>
+        <div class="alg-tog" role="group" aria-label="Brand signals"><span class="mono">Fictional brand LOOP, with</span><button class="is-on" data-al="geo" data-v="weak" aria-pressed="true">Weak signals</button><button data-al="geo" data-v="strong" aria-pressed="false">Strong signals</button></div>
+        <div class="alg-split">
+          <div class="alg-win"><p class="alg-bar mono">Search results · “${esc(D.query)}”</p><div class="alg-st alg-st--weak">${serp(false)}</div><div class="alg-st alg-st--strong">${serp(true)}</div><p class="alg-cap mono">SEO · a place on the list</p></div>
+          <div class="alg-win alg-win--ai"><p class="alg-bar mono">AI answer · “${esc(D.query)}?”</p><div class="alg-st alg-st--weak">${ai(false)}</div><div class="alg-st alg-st--strong">${ai(true)}</div><p class="alg-cap mono">GEO · a place in the answer</p></div>
+        </div>
+        <ul class="alg-sig">${D.signals.map((x, i) => `<li style="--i:${i}"><b>${esc(x.k)}</b><span>${esc(x.p)}</span></li>`).join("")}</ul>
+        <p class="al-big al-big--s">${esc(D.note)}</p>${alSup(D.sup)}
+      </div>`;
+    }
+    if (kind === "al-ads") {
+      const D = L.ads;
+      return `<div class="al-w al-ads" data-w="ads">
+        <div class="ala-chat" data-x="off">
+          <div class="ala-bar"><span class="mono">assistant.example</span><button class="ala-x mono" data-al="xray" aria-pressed="false">X-ray: off</button></div>
+          <p class="ala-me">${esc(D.q)}</p>
+          <div class="ala-ai">${D.parts.map((p) => `<div class="ala-p ala-p--${p.kind}"><span class="ala-tag mono">${esc(p.tag)}</span><p>${esc(p.t)}</p></div>`).join("")}</div>
+        </div>
+        <div class="ala-side"><p class="al-big al-big--s">Sponsored isn't the problem. Hidden, irrelevant or untrustworthy is.</p>
+          <ol class="ala-pr">${D.principles.map((x, i) => `<li><span class="mono">${pad(i + 1)}</span><b>${esc(x.k)}</b><span>${esc(x.p)}</span></li>`).join("")}</ol></div>
+        ${alSup(D.sup)}
+      </div>`;
+    }
+    if (kind === "al-create") {
+      const D = L.create;
+      return `<div class="al-w al-create">
+        <p class="alc-big">${D.big.map((x, i) => `<span class="alc-b${i}">${esc(x)}</span>`).join(" ")}</p>
+        <div class="alc-cols"><div class="alc-col alc-col--human"><p class="mono">People bring</p><ul>${D.human.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
+          <div class="alc-col alc-col--ai"><p class="mono">AI brings</p><ul>${D.ai.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div></div>
+        <div class="alc-track"><div class="alc-track__ends mono"><span>Human-led</span><span>Hybrid</span><span>AI-assisted</span></div>
+          <div class="alc-track__bar">${D.tasks.map((t, i) => `<span class="alc-pin" style="--x:${t.pos}%;--i:${i}"><b>${esc(t.t)}</b></span>`).join("")}</div></div>
+        <p class="al-big al-big--s">${esc(D.hybrid)}</p>${alSup(D.sup)}
+      </div>`;
+    }
+    if (kind === "al-target") {
+      const D = L.target;
+      return `<div class="al-w al-target">
+        <div class="alt-wrap">
+          <div class="alt-phone"><p class="mono alt-prod">${esc(D.product)}</p><div class="alt-feed">${D.ads.map((a, i) => `<button class="alt-ad alt-ad--${a.c}${i === 0 ? " is-on" : ""}" data-al="tad" data-i="${i}" aria-pressed="${i === 0}"><span class="mono">${esc(a.k)}</span><b>“${esc(a.line)}”</b><em class="mono">Speaks to → ${esc(a.need)}</em></button>`).join("")}</div></div>
+          <div class="alt-side">
+            <p class="al-big">Same product. Four messages. Four different people stop scrolling.</p>
+            <ol class="alt-roles">${D.roles.map((r) => `<li><b>${esc(r.k)}</b><span>${esc(r.p)}</span></li>`).join("")}</ol>
+            <p class="alt-adv">${esc(D.advantage)}</p>
+            <p class="alt-chips">${D.approaches.map((x) => `<span>${esc(x)}</span>`).join("")}</p>
+          </div>
+        </div>
+        ${alSup(D.sup)}
+      </div>`;
+    }
+    return "";
+  }
+  app.addEventListener("click", (e) => {
+    const b = e.target.closest && e.target.closest("[data-al]"); if (!b) return;
+    const w = b.closest(".al-w"); if (!w) return;
+    if (b.dataset.al === "need") {
+      w.querySelectorAll("[data-al=need]").forEach((x) => { const on = x === b; x.classList.toggle("is-on", on); x.setAttribute("aria-pressed", on); });
+      w.querySelectorAll(".al-plat").forEach((p) => p.classList.toggle("is-fit", p.dataset.fit.split(" ").includes(b.dataset.id)));
+      w.querySelectorAll(".al-orbit__ray").forEach((r) => r.classList.toggle("is-fit", w.querySelector(`.al-plat[data-p="${r.dataset.p}"]`).classList.contains("is-fit")));
+      const l = w.querySelector("[data-al-need]"); if (l) l.textContent = b.querySelector("b").textContent;
+    }
+    if (b.dataset.al === "geo") {
+      w.dataset.state = b.dataset.v;
+      w.querySelectorAll("[data-al=geo]").forEach((x) => { const on = x === b; x.classList.toggle("is-on", on); x.setAttribute("aria-pressed", on); });
+    }
+    if (b.dataset.al === "xray") {
+      const c = w.querySelector(".ala-chat"), on = c.dataset.x !== "on";
+      c.dataset.x = on ? "on" : "off"; b.setAttribute("aria-pressed", on); b.textContent = `X-ray: ${on ? "on" : "off"}`;
+    }
+    if (b.dataset.al === "tad") w.querySelectorAll("[data-al=tad]").forEach((x) => { const on = x === b; x.classList.toggle("is-on", on); x.setAttribute("aria-pressed", on); });
+  });
+
+
+    /* ==========================================================================
+     SESSION 06 · SCROLL MODE · BEHIND THE FEED
+     Five linked levels on the fictional platform BLIP, for sessions with a
+     `scroll` block. Own state (Q), own actions (q-*), saved to stat(id).scroll.
+     Scoped styles: .game--scroll, .bf-*, .q1-* … .q5-*, .qf-*.
+     ========================================================================== */
+  let Q = null;
+  const bfS = (s) => s.scroll;
+  const bfLv = (s, i) => s.scroll.levels[i];
+  const bfSfx = (n) => { try { SFX.play(n); } catch (e) { /* optional */ } };
+  const bfClamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const bfMoney = (n) => `${n < 0 ? "−" : ""}S$${fmt(Math.round(Math.abs(n)))}`;
+  function bfStat(s) {
+    const st = stat(s.id);
+    st.scroll = Object.assign({ plays: 0, best: 0, bestPct: 0, flags: {}, runs: [], run: null, last: null }, st.scroll || {});
+    return st.scroll;
+  }
+  const bfPeek = (s) => peek(s.id).scroll || { plays: 0, best: 0, flags: {}, runs: [] };
+  const bfRank = (s, pct) => s.scroll.ranks.find((r) => pct >= r.min) || s.scroll.ranks[s.scroll.ranks.length - 1];
+  function newScroll(s) { Q = { sid: s.id, view: "intro", li: 0, r: {}, cur: null, fresh: [] }; }
+  function bfSnd() { return `<button class="bf-snd mono${SFX.on ? " is-on" : ""}" data-action="q-sound" data-fk="qsound" aria-pressed="${SFX.on}"><i aria-hidden="true"></i>Sound ${SFX.on ? "on" : "off"}</button>`; }
+  /* set flags now so achievements unlock at the moment they're earned */
+  function bfFlags(s, flags) {
+    if (!flags.length) return [];
+    const before = unlockedIds(), A = bfStat(s);
+    flags.forEach((f) => { A.flags[f] = true; });
+    save(); recordEarned();
+    const fresh = allAchievements().filter((x) => x.check() && !before.includes(x.id)).map((x) => x.name);
+    if (fresh.length) { announce(`Achievement unlocked: ${fresh[0]}`); toast(`Unlocked: ${fresh[0]} · +${XP_PER_ACH} XP`); }
+    updateHeaderStat();
+    return fresh;
+  }
+  function bfSaveRun(s) { const A = bfStat(s); A.run = { v: s.scroll.v, li: Q.li + 1, r: Q.r }; save(); }
+
+  /* ---------- SIP STUDIO bottle (original illustration) ---------- */
+  function bfBottle(col, o = {}) {
+    const c = col || "#F5F1E8", id = "bb" + Math.random().toString(36).slice(2, 7);
+    return `<svg class="bf-bottle${o.cls ? " " + o.cls : ""}" viewBox="0 0 60 140" aria-hidden="true">
+      <defs><linearGradient id="${id}" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".18"/><stop offset=".35" stop-color="#fff" stop-opacity=".25"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></linearGradient></defs>
+      <rect x="20" y="4" width="20" height="14" rx="4" fill="#292A2E"/><rect x="16" y="14" width="28" height="10" rx="3" fill="#292A2E"/>
+      <path d="M14 26 h32 q6 0 6 8 v92 q0 10 -10 10 h-24 q-10 0 -10 -10 v-92 q0 -8 6 -8z" fill="${c}"/>
+      <path d="M14 26 h32 q6 0 6 8 v92 q0 10 -10 10 h-24 q-10 0 -10 -10 v-92 q0 -8 6 -8z" fill="url(#${id})"/>
+      <rect x="18" y="62" width="24" height="26" rx="3" fill="#292A2E" opacity=".9"/><text x="30" y="73" text-anchor="middle" font-size="6.5" font-family="monospace" fill="#F5F1E8" font-weight="700">SIP</text><text x="30" y="82" text-anchor="middle" font-size="4.6" font-family="monospace" fill="#64DCC0">STUDIO</text>
+      ${o.ice ? `<g class="bf-ice"><rect x="20" y="32" width="9" height="9" rx="2" fill="#fff" opacity=".85"/><rect x="31" y="38" width="8" height="8" rx="2" fill="#fff" opacity=".7"/></g>` : ""}
+    </svg>`;
+  }
+
+  /* ---------- intro: the level map ---------- */
+  function bfIntro(s) {
+    const S = bfS(s), P = bfPeek(s), run = P.run && P.run.v === S.v && P.run.li > 0 && P.run.li < S.levels.length ? P.run : null;
+    const tot = S.levels.reduce((a, l) => a + l.max, 0);
+    return `<div class="bf-intro">
+      <div class="bf-intro__copy">
+        <p class="mono bf-k">Session 06 · Scroll Mode · the final session</p>
+        <h2 id="game-h" class="bf-intro__t" tabindex="-1"><span>Behind</span><span>the Feed</span></h2>
+        <p class="bf-intro__tag">${esc(S.tagline)}</p>
+        <div class="bf-intro__go">
+          ${run ? `<button class="btn btn--pink btn--big" data-action="q-resume" data-fk="qresume">Resume at Level ${S.levels[run.li].code} ▸</button><button class="btn btn--ghost" data-action="q-start" data-fk="qstart">Start over</button>`
+            : `<button class="btn btn--pink btn--big" data-action="q-start" data-fk="qstart">${P.plays ? "Play again ▸" : "Open BLIP ▸"}</button>`}
+          ${P.plays ? `<button class="btn btn--ghost" data-action="q-finale" data-fk="qfin">Season finale</button>` : ""}
+        </div>
+        <p class="mono bf-intro__meta">${P.plays ? `Best ${fmt(P.best)} / ${fmt(tot)} XP · ${esc(bfRank(s, P.bestPct || 0).name)} · ` : ""}About 10–15 minutes · no timers · ${bfSnd()}</p>
+      </div>
+      <div class="bf-intro__phone" aria-hidden="true">
+        <div class="bf-ph"><div class="bf-ph__notch"></div><div class="bf-ph__scr">
+          <p class="bf-ph__logo">BLIP</p>${bfBottle("#FF72B6", { cls: "bf-intro__bottle", ice: true })}
+          <span class="bf-float bf-float--1">♥</span><span class="bf-float bf-float--2">♥</span><span class="bf-float bf-float--3">★</span>
+          <p class="bf-ph__cap mono">SIP STUDIO · launching on BLIP</p></div></div>
+      </div>
+      <ol class="bf-map">${S.levels.map((l, i) => `<li class="bf-map__lv${run && i < run.li ? " is-done" : ""}${run && i === run.li ? " is-now" : ""}" style="--i:${i}"><span class="mono">Level ${l.code}</span><b>${esc(l.name)}</b><em>${esc(l.role)}</em></li>`).join("")}</ol>
+      <p class="bf-sim"><span class="mono">Simulated, not real data</span>${esc(S.simNote)}</p>
+      <p class="mono bf-alt"><a class="link" href="#${s.id}-drill">Or the concept drill · ${challengesOf(s).length} quick challenges</a></p>
+    </div>`;
+  }
+  function bfFrame(s, body) {
+    const S = bfS(s), L = bfLv(s, Q.li);
+    return `<div class="bf-lv bf-lv--${L.id}">
+      <div class="bf-bar">
+        <ol class="bf-steps" aria-label="Levels">${S.levels.map((l, i) => `<li class="${i < Q.li ? "is-done" : ""}${i === Q.li ? " is-now" : ""}"><span class="mono">${l.code}</span><b>${esc(l.name)}</b></li>`).join("")}</ol>
+        <div class="bf-bar__r"><span class="mono bf-xp"><b>${fmt(Object.values(Q.r).reduce((a, x) => a + (x.score || 0), 0))}</b> XP</span>${bfSnd()}</div>
+      </div>
+      <header class="bf-lh"><p class="mono bf-k">Level ${L.code} · You are the ${esc(L.role.toLowerCase())}</p><h2 id="game-h" class="bf-lh__t" tabindex="-1">${esc(L.name)}</h2></header>
+      ${body}
+    </div>`;
+  }
+  function bfDone(s, title, lines, btn) {
+    const L = bfLv(s, Q.li), R = Q.r[L.id];
+    return `<section class="bf-clear" aria-labelledby="bf-clear-h">
+      <div class="bf-clear__score"><p class="mono">Level ${L.code} cleared</p><h3 id="bf-clear-h" tabindex="-1"><b>${R.score}</b><span>/ ${L.max} XP</span></h3></div>
+      <div class="bf-clear__body"><p class="bf-clear__t">${title}</p><ul>${lines.map((x) => `<li>${x}</li>`).join("")}</ul>
+        ${Q.fresh.length ? `<p class="mono bf-clear__b">Unlocked: ${Q.fresh.map(esc).join(" · ")}</p>` : ""}
+        <button class="btn btn--pink btn--big" data-action="q-next" data-fk="qnext">${btn} ▸</button></div>
+    </section>`;
+  }
+
+  /* ==========================================================================
+     LEVEL 01 · TRAIN THE FEED · a recommendation feed that learns from you
+     ========================================================================== */
+  const Q1_COLD = ["pets", "travel", "game"];
+  function q1New(s) {
+    const sc = {}; s.scroll.cats.forEach((c) => { sc[c.id] = 0; });
+    const c = { score: sc, seen: [], log: [], like: false, save: false, done: false, tally: { watch: 0, skip: 0, like: 0, save: 0 } };
+    c.cur = q1Pick(s, c); return c;
+  }
+  function q1Pick(s, c) {
+    const S = s.scroll, n = c.seen.length, left = (cat) => S.posts.some((p, i) => p.cat === cat && !c.seen.includes(i));
+    const first = (cat) => S.posts.findIndex((p, i) => p.cat === cat && !c.seen.includes(i));
+    const order = S.cats.map((x) => x.id), lastCats = c.log.slice(-4).map((x) => x.cat);
+    let cat, why;
+    if (n < Q1_COLD.length) { cat = Q1_COLD[n]; why = "cold"; }
+    else if (S.explore.includes(n)) {
+      const pool = order.filter((id) => left(id) && !lastCats.includes(id));
+      pool.sort((a, b) => c.score[a] - c.score[b] || c.log.filter((x) => x.cat === a).length - c.log.filter((x) => x.cat === b).length || order.indexOf(a) - order.indexOf(b));
+      cat = pool[0] || order.find(left); why = "explore";
+    } else {
+      const ranked = order.filter(left).sort((a, b) => c.score[b] - c.score[a] || order.indexOf(a) - order.indexOf(b));
+      const two = c.log.slice(-2).map((x) => x.cat);
+      cat = ranked.find((id) => !(two.length === 2 && two[0] === id && two[1] === id)) || ranked[0];
+      why = c.score[cat] > 0 ? "interest" : "popular";
+    }
+    return { idx: first(cat), why };
+  }
+  const Q1_SCENE = {
+    food: `<circle cx="60" cy="58" r="26" fill="#F5F1E8"/><circle cx="60" cy="58" r="18" fill="#ffd36b"/><path d="M40 40 q20 -20 40 0" stroke="#F5F1E8" stroke-width="3" fill="none" class="q1-steam"/><rect x="88" y="34" width="4" height="40" rx="2" fill="#292A2E"/><rect x="94" y="34" width="4" height="40" rx="2" fill="#292A2E"/>`,
+    fit: `<circle cx="60" cy="32" r="8" fill="#292A2E"/><path d="M60 40 v22 M60 48 l-14 -8 M60 48 l14 -8 M60 62 l-12 18 M60 62 l12 18" stroke="#292A2E" stroke-width="5" stroke-linecap="round" class="q1-jump"/><rect x="24" y="84" width="72" height="4" rx="2" fill="#292A2E"/>`,
+    game: `<rect x="30" y="40" width="60" height="34" rx="14" fill="#292A2E"/><circle cx="46" cy="57" r="6" fill="#64DCC0"/><circle cx="76" cy="52" r="4" fill="#FF72B6"/><circle cx="82" cy="60" r="4" fill="#F5F1E8"/><text x="60" y="30" text-anchor="middle" font-family="monospace" font-size="9" fill="#F5F1E8" class="q1-blink">GAME OVER?</text>`,
+    travel: `<circle cx="88" cy="28" r="10" fill="#ffd36b"/><path d="M10 84 L40 50 L58 70 L76 46 L110 84 Z" fill="#292A2E"/><path d="M0 84 h120 v20 h-120z" fill="#405CFF"/><path d="M18 94 q8 -4 16 0 t16 0" stroke="#F5F1E8" stroke-width="2" fill="none" class="q1-wave"/>`,
+    beauty: `<rect x="48" y="30" width="24" height="50" rx="6" fill="#F5F1E8"/><rect x="52" y="22" width="16" height="10" rx="3" fill="#292A2E"/><circle cx="34" cy="62" r="10" fill="#F5F1E8" opacity=".6"/><circle cx="88" cy="52" r="6" fill="#F5F1E8" opacity=".6" class="q1-blink"/><path d="M26 30 l4 4 M94 30 l-4 4" stroke="#F5F1E8" stroke-width="2"/>`,
+    pets: `<ellipse cx="56" cy="66" rx="22" ry="16" fill="#292A2E"/><circle cx="40" cy="48" r="12" fill="#292A2E"/><path d="M31 40 l3 -10 6 8 M44 38 l5 -9 3 10" fill="#292A2E"/><circle cx="36" cy="48" r="2" fill="#64DCC0"/><circle cx="44" cy="48" r="2" fill="#64DCC0"/><g class="q1-tip"><rect x="84" y="44" width="12" height="30" rx="4" fill="#FF72B6"/><rect x="86" y="38" width="8" height="7" rx="2" fill="#292A2E"/></g>`,
+    learn: `<rect x="26" y="30" width="68" height="44" rx="4" fill="#292A2E"/><path d="M36 64 L50 48 L62 58 L82 38" stroke="#64DCC0" stroke-width="3" fill="none"/><circle cx="82" cy="38" r="4" fill="#FF72B6" class="q1-blink"/><text x="60" y="88" text-anchor="middle" font-family="monospace" font-size="8" fill="#292A2E">TIL</text>`,
+    diy: `<rect x="20" y="64" width="80" height="6" fill="#292A2E"/><rect x="28" y="70" width="4" height="18" fill="#292A2E"/><rect x="88" y="70" width="4" height="18" fill="#292A2E"/><rect x="38" y="36" width="34" height="24" rx="2" fill="#292A2E"/><rect x="41" y="39" width="28" height="18" fill="#64DCC0"/><rect x="80" y="44" width="8" height="20" rx="3" fill="#FF72B6"/><path d="M84 30 v10" stroke="#292A2E" stroke-width="3" class="q1-jump"/>`
+  };
+  const Q1_BG = { pink: "#FF72B6", mint: "#64DCC0", cobalt: "#405CFF", ivory: "#F5F1E8" };
+  function q1Card(s, idx, why, o = {}) {
+    const S = s.scroll, P = S.posts[idx], C = S.cats.find((x) => x.id === P.cat);
+    const whyT = { cold: "New here · popular picks", explore: "Wildcard · testing something new", interest: `Because you engaged with ${C.k}`, popular: "Trending now" }[why];
+    const h = (idx * 7919) % 97;
+    return `<article class="q1-post q1-post--${C.c}${o.mini ? " is-mini" : ""}" style="--bg:${Q1_BG[C.c]}">
+      <svg class="q1-scene" viewBox="0 0 120 104" aria-hidden="true">${Q1_SCENE[P.cat]}</svg>
+      ${o.mini ? "" : `<p class="q1-why mono${why === "explore" ? " is-x" : ""}">${esc(whyT)}</p>
+      <div class="q1-meta"><b>${esc(P.by)}</b><p>${esc(P.t)}</p><span class="mono">#${esc(C.k.toLowerCase().replace(/[^a-z]+/g, ""))} · ♫ original sound</span></div>
+      <div class="q1-rail mono" aria-hidden="true"><span>♥<br>${(h % 9) + 1}.${h % 10}K</span><span>💬<br>${(h % 40) + 3}</span><span>↗<br>${(h % 17) + 2}</span></div>`}
+    </article>`;
+  }
+  function q1Profile(s, c) {
+    const S = s.scroll, max = Math.max(4, ...Object.values(c.score));
+    return `<div class="q1-prof" aria-label="Your interest profile">
+      <p class="mono bf-k">Your interest profile · as BLIP sees it</p>
+      <ul>${S.cats.map((x) => { const v = c.score[x.id]; return `<li class="q1-pb q1-pb--${x.c}${v < 0 ? " is-neg" : ""}"><span>${esc(x.k)}</span><i style="--w:${Math.max(0, v) / max * 100}%"></i><b class="mono">${v > 0 ? "+" + v : v}</b></li>`; }).join("")}</ul>
+      <div class="q1-sigs mono">${Object.keys(c.tally).map((k) => `<span>${k} <b>${c.tally[k]}</b></span>`).join("")}</div>
+    </div>`;
+  }
+  function q1Body(s) {
+    const S = s.scroll, c = Q.cur;
+    if (c.done) {
+      const top = S.cats.slice().sort((a, b) => c.score[b.id] - c.score[a.id]).slice(0, 3);
+      const xs = c.log.filter((x) => x.why === "explore"), xhit = xs.filter((x) => x.sig.includes("like") || x.sig.includes("save"));
+      const lines = [
+        `Your feed now leans <b>${top.map((x) => esc(x.k)).join(", ")}</b>. Nobody asked you; your watching, skipping, liking and saving told it.`,
+        `${xs.length} of ${c.log.length} posts were <b>wildcards</b>. ${xhit.length ? `You engaged with ${xhit.length}, so BLIP widened your feed: that's how discovery introduces new interests.` : "You passed on them all, so your feed stayed narrow. Exploration only works if people sometimes bite."}`,
+        `Saves counted most (+${S.sig.save}), skips counted against a topic (${S.sig.skip}). Real systems use many more signals; this is a simplified model.`
+      ];
+      return `<div class="q1-reveal"><div class="q1-strip">${c.log.map((x, i) => `<div class="q1-strip__i${x.why === "explore" ? " is-x" : ""}">${q1Card(s, x.idx, x.why, { mini: true })}<span class="mono">${pad(i + 1)} · ${x.sig.join("+") || "watch"}</span></div>`).join("")}</div>${q1Profile(s, c)}</div>
+        ${bfDone(s, "Your feed, decoded.", lines, "Next: launch SIP STUDIO")}`;
+    }
+    const n = c.seen.length;
+    return `<div class="q1">
+      <p class="bf-brief">You've just installed <b>BLIP</b>. React however you genuinely would: watch, skip, like or save. The feed is watching back.</p>
+      <div class="q1-stage">
+        <div class="bf-ph bf-ph--big"><div class="bf-ph__notch"></div><div class="bf-ph__scr q1-scr" data-q1swipe>
+          <div class="q1-top mono"><span>Following</span><b>For You</b><span>${n + 1} / ${S.feedLen}</span></div>
+          ${q1Card(s, c.cur.idx, c.cur.why)}
+          <div class="q1-acts">
+            <button class="q1-a q1-a--like${c.like ? " is-on" : ""}" data-action="q-l1like" data-fk="l1like" aria-pressed="${c.like}" aria-label="Like"><span aria-hidden="true">♥</span>Like</button>
+            <button class="q1-a q1-a--save${c.save ? " is-on" : ""}" data-action="q-l1save" data-fk="l1save" aria-pressed="${c.save}" aria-label="Save"><span aria-hidden="true">★</span>Save</button>
+          </div>
+        </div></div>
+        <div class="q1-side">
+          <div class="q1-ctl">
+            <button class="btn btn--pink btn--big" data-action="q-l1next" data-fk="l1next">Watched it ▸</button>
+            <button class="btn btn--ghost" data-action="q-l1skip" data-fk="l1skip">Skip ⏭</button>
+            <p class="mono q1-hint">Swipe up to watch the next post, down to skip. Keyboard: the buttons.</p>
+          </div>
+          ${q1Profile(s, c)}
+        </div>
+      </div>
+    </div>`;
+  }
+  function q1Act(s, skip) {
+    const S = s.scroll, c = Q.cur, P = S.posts[c.cur.idx], sig = [];
+    if (skip) { c.score[P.cat] += S.sig.skip; c.tally.skip++; sig.push("skip"); } else { c.score[P.cat] += S.sig.watch; c.tally.watch++; }
+    if (c.like) { c.score[P.cat] += S.sig.like; c.tally.like++; sig.push("like"); }
+    if (c.save) { c.score[P.cat] += S.sig.save; c.tally.save++; sig.push("save"); }
+    c.seen.push(c.cur.idx); c.log.push({ idx: c.cur.idx, cat: P.cat, why: c.cur.why, sig }); c.like = false; c.save = false;
+    if (c.seen.length >= S.feedLen) {
+      c.done = true;
+      const xhit = c.log.some((x) => x.why === "explore" && (x.sig.includes("like") || x.sig.includes("save")));
+      const top = S.cats.slice().sort((a, b) => c.score[b.id] - c.score[a.id]).slice(0, 3).map((x) => x.id);
+      Q.r.l1 = { score: 150, top, wild: xhit, tally: c.tally };
+      Q.fresh = bfFlags(s, ["trained"]); bfSaveRun(s);
+      return "badge";
+    }
+    c.cur = q1Pick(s, c);
+    return skip ? "tap" : "pick";
+  }
+
+  /* ==========================================================================
+     LEVEL 02 · BREAK OUT OF THE BUBBLE · a distribution network you steer
+     ========================================================================== */
+  function q2New() { return { wave: 0, hook: 0, adapt: [], active: ["desk"], passed: [], cooled: [], tested: ["desk"], pen: 0, broadEarly: false, broad: false, sel: null, tgt: null, hist: [], comp: {}, done: false }; }
+  function q2Comp(s, c, id) {
+    const N = s.scroll.net, n = N.nodes.find((x) => x.id === id), q = 0.32 + 0.1 * c.hook - c.pen;
+    return bfClamp(q * (n.aff + (c.adapt.includes(id) ? 0.2 : 0)) * 1.25, 0.05, 0.95);
+  }
+  const q2Nb = (s, id) => s.scroll.net.edges.filter((e) => e.includes(id)).map((e) => (e[0] === id ? e[1] : e[0]));
+  function q2Metrics(s, c, ids) {
+    const N = s.scroll.net, pool = ids.map((id) => N.nodes.find((n) => n.id === id));
+    const w = pool.reduce((a, n) => a + n.size, 0) || 1, comp = pool.reduce((a, n) => a + q2Comp(s, c, n.id) * n.size, 0) / w;
+    return { comp, saves: Math.round(comp * 42), shares: Math.round(comp * 26), eng: (comp * 12).toFixed(1), reach: pool.reduce((a, n) => a + n.size, 0) };
+  }
+  function q2Targets(s, c, act) {
+    const N = s.scroll.net;
+    if (act === "adapt") return N.nodes.filter((n) => c.active.includes(n.id) || c.cooled.includes(n.id)).map((n) => n.id);
+    if (act === "explore") { const t = new Set(); c.active.concat(c.passed).forEach((id) => q2Nb(s, id).forEach((x) => { if (!c.tested.includes(x)) t.add(x); })); return N.nodes.filter((n) => t.has(n.id)).map((n) => n.id); }
+    return [];
+  }
+  function q2Run(s) {
+    const N = s.scroll.net, c = Q.cur, act = c.sel, before = q2Metrics(s, c, c.active);
+    let note = "";
+    if (act === "hook") { c.hook = Math.min(2, c.hook + 1); note = `Re-cut the hook (level ${c.hook}/2). More people stay past the first seconds everywhere.`; }
+    if (act === "adapt") { if (!c.adapt.includes(c.tgt)) c.adapt.push(c.tgt); if (c.cooled.includes(c.tgt)) { c.cooled = c.cooled.filter((x) => x !== c.tgt); c.active.push(c.tgt); } note = `Made a version for ${N.nodes.find((n) => n.id === c.tgt).k}. More relevant there, nowhere else.`; }
+    if (act === "explore") { c.active.push(c.tgt); c.tested.push(c.tgt); note = `Tested with ${N.nodes.find((n) => n.id === c.tgt).k}, a neighbouring community.`; }
+    if (act === "broad") {
+      c.broad = true; if (c.wave < 2 || before.comp < 0.4) c.broadEarly = true;
+      N.nodes.forEach((n) => { if (!c.active.includes(n.id) && !c.cooled.includes(n.id)) { c.active.push(n.id); c.tested.push(n.id); } });
+      note = "Pushed to every community at once.";
+    }
+    const shown = c.active.slice(), m = q2Metrics(s, c, shown), cool = [], pass = [];
+    shown.forEach((id) => { c.comp[id] = q2Comp(s, c, id); (c.comp[id] >= N.pass ? pass : cool).push(id); });
+    c.passed = Array.from(new Set(c.passed.filter((x) => !cool.includes(x)).concat(pass)));
+    c.cooled = Array.from(new Set(c.cooled.concat(cool))); c.active = pass.slice();
+    if (act === "broad" && cool.length / shown.length > 0.4) { c.pen = Math.min(0.1, c.pen + 0.05); note += ` ${cool.length} communities scrolled past. Mixed signals: BLIP now trusts the video a little less.`; }
+    const spread = [];
+    pass.filter((id) => c.comp[id] >= 0.45).forEach((id) => { const nb = q2Nb(s, id).find((x) => !c.tested.includes(x)); if (nb && !spread.includes(nb)) spread.push(nb); });
+    spread.forEach((id) => { c.active.push(id); c.tested.push(id); });
+    if (spread.length) note += ` Strong completion: BLIP started testing it with ${spread.map((id) => N.nodes.find((n) => n.id === id).k).join(" and ")} on its own.`;
+    c.hist.push({ wave: c.wave + 1, act, tgt: c.tgt, m, cool: cool.length, pass: pass.length, note, spread });
+    c.wave += 1; c.sel = null; c.tgt = null;
+    if (c.wave >= N.waves) {
+      const fin = q2Metrics(s, c, c.passed), reach = fin.reach;
+      const score = Math.round(130 * Math.min(1, reach / 45) + 70 * Math.min(1, fin.comp / 0.6));
+      c.done = true; Q.r.l2 = { score, reach, comp: fin.comp, passed: c.passed.length, broad: c.broad, broadEarly: c.broadEarly, hook: c.hook, adapt: c.adapt.length };
+      Q.fresh = bfFlags(s, c.passed.length >= 5 && !c.broadEarly ? ["bubble"] : []); bfSaveRun(s);
+      return "badge";
+    }
+    return cool.length && !pass.length ? "bad" : spread.length ? "unlock" : "ok";
+  }
+  function q2Map(s, c) {
+    const N = s.scroll.net, st = (id) => (c.passed.includes(id) && !c.active.includes(id) ? "pass" : c.active.includes(id) ? (c.passed.includes(id) ? "pass" : "test") : c.cooled.includes(id) ? "cool" : "off");
+    return `<div class="q2-map"><svg class="q2-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      ${N.edges.map((e) => { const a = N.nodes.find((n) => n.id === e[0]), b = N.nodes.find((n) => n.id === e[1]); const hot = (st(e[0]) === "pass" && st(e[1]) !== "off") || (st(e[1]) === "pass" && st(e[0]) !== "off");
+        return `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" class="${hot ? "is-hot" : ""}"/>`; }).join("")}</svg>
+      ${N.nodes.map((n) => { const v = st(n.id), cp = c.comp[n.id];
+        return `<div class="q2-n q2-n--${v}${c.adapt.includes(n.id) ? " is-adapt" : ""}" style="left:${n.x}%;top:${n.y}%;--r:${32 + n.size * 3.2}px"><span class="q2-n__dot">${v === "off" ? "" : cp != null ? Math.round(cp * 100) + "%" : "…"}</span><b>${esc(n.k)}</b><em class="mono">${{ pass: "Passing", test: "Testing", cool: "Cooled", off: "Untested" }[v]}${c.adapt.includes(n.id) ? " · adapted" : ""}</em></div>`; }).join("")}
+    </div>`;
+  }
+  function q2Body(s) {
+    const N = s.scroll.net, c = Q.cur, last = c.hist[c.hist.length - 1], m = q2Metrics(s, c, c.active.length ? c.active : c.passed);
+    if (c.done) {
+      const R = Q.r.l2;
+      const lines = [
+        `Final audience: <b>${R.passed} communities</b>, about <b>${fmt(R.reach * 1000)}</b> people (illustrative), at ${Math.round(R.comp * 100)}% average completion.`,
+        R.broadEarly ? "You pushed broadly before the video was strong enough. Communities that weren't a fit scrolled past, and the weak signals made BLIP more cautious." : R.broad ? "You expanded broadly once the signals were strong. Timing is everything." : "You never pushed broadly: growth came from relevance spreading community by community.",
+        `${R.hook ? `You sharpened the hook ${R.hook}×, lifting completion everywhere.` : "You never improved the hook; completion stayed modest."} ${R.adapt ? `You adapted the creative ${R.adapt}× for specific communities.` : ""}`
+      ];
+      return `${q2Map(s, c)}${bfDone(s, "Relevance travels. Reach on its own doesn't.", lines, "Next: cast the creators")}`;
+    }
+    const tg = c.sel ? q2Targets(s, c, c.sel) : [];
+    const ready = c.sel && (!["adapt", "explore"].includes(c.sel) || c.tgt);
+    return `<div class="q2">
+      <p class="bf-brief">SIP STUDIO's launch video is live on BLIP. Right now only <b>Desk setups</b> sees it. You have <b>${N.waves} waves</b>. Each wave, pick one move and watch the network react.</p>
+      <div class="q2-grid">
+        ${q2Map(s, c)}
+        <div class="q2-side">
+          <div class="q2-meters">
+            <p class="mono bf-k">Wave ${Math.min(c.wave + 1, N.waves)} of ${N.waves} · current signals</p>
+            ${[["Watch completion", Math.round(m.comp * 100) + "%"], ["Saves / 1K", m.saves], ["Shares / 1K", m.shares], ["Engagement", m.eng + "%"]].map((x) => `<div class="q2-m"><span class="mono">${x[0]}</span><b>${x[1]}</b></div>`).join("")}
+            <div class="q2-m q2-m--w"><span class="mono">Audience being tested</span><b>${fmt(m.reach * 1000)}</b></div>
+          </div>
+          ${last ? `<p class="q2-note" role="status"><span class="mono">Wave ${last.wave}</span>${esc(last.note)}</p>` : `<p class="q2-note"><span class="mono">Wave 0</span>Desk setups: ${Math.round(q2Comp(s, c, "desk") * 100)}% watch completion. Passing needs ${Math.round(N.pass * 100)}%.</p>`}
+        </div>
+      </div>
+      <div class="q2-acts" role="group" aria-label="Your move">${N.actions.map((a) => { const dis = a.id === "hook" && c.hook >= 2 || a.id === "explore" && !q2Targets(s, c, "explore").length;
+        return `<button class="q2-a${c.sel === a.id ? " is-on" : ""}" data-action="q-l2act" data-id="${a.id}" data-fk="l2-${a.id}" aria-pressed="${c.sel === a.id}" ${dis ? "disabled" : ""}><b>${esc(a.k)}</b><span>${esc(a.p)}</span></button>`; }).join("")}</div>
+      ${tg.length ? `<div class="q2-tg" role="group" aria-label="Which community?"><span class="mono">Which community?</span>${tg.map((id) => `<button class="q2-t${c.tgt === id ? " is-on" : ""}" data-action="q-l2tgt" data-id="${id}" data-fk="l2t-${id}" aria-pressed="${c.tgt === id}">${esc(N.nodes.find((n) => n.id === id).k)}</button>`).join("")}</div>` : ""}
+      <button class="btn btn--pink btn--big q2-run" data-action="q-l2run" data-fk="l2run" ${ready ? "" : "disabled"}>Run wave ${c.wave + 1} ▸</button>
+      ${c.hist.length ? `<ol class="q2-hist">${c.hist.map((h) => `<li><span class="mono">W${h.wave}</span><b>${esc(N.actions.find((a) => a.id === h.act).k)}</b><em class="mono">${Math.round(h.m.comp * 100)}% · ${h.pass} passing${h.cool ? ` · ${h.cool} cooled` : ""}</em></li>`).join("")}</ol>` : ""}
+      <p class="mono bf-note">Educational simulation: a simplified model of interest-based distribution, not TikTok's or any platform's real algorithm. All figures are illustrative.</p>
+    </div>`;
+  }
+
+  /* ==========================================================================
+     LEVEL 03 · THE CREATOR CASTING ROOM · build a roster within budget
+     ========================================================================== */
+  const BF_HAIR = [
+    "M14 20 q16 -18 32 0 v-4 q-16 -14 -32 0z", "M12 22 q18 -24 36 0 l-2 14 q-4 -16 -16 -16 q-12 0 -16 16z", "M16 14 h28 v8 h-28z", "M12 26 q2 -18 18 -18 q16 0 18 18 q-6 -8 -18 -8 q-12 0 -18 8z",
+    "M12 20 q18 -20 36 0 v24 h-4 v-20 h-28 v20 h-4z", "M18 12 q12 -6 24 0 l2 8 h-28z", "M10 24 q20 -26 40 0 q-10 -4 -20 -4 q-10 0 -20 4z", "M14 18 q16 -12 32 0 l4 30 q-6 -10 -6 -22 h-28 q0 12 -6 22z"
+  ];
+  const BF_SKIN = ["#f1c7a3", "#d9a37a", "#b57a52", "#8a5a3c", "#f4d4b8", "#c68a5e", "#e8b896", "#a86d48"];
+  const BF_AVBG = { pink: "#FF72B6", mint: "#64DCC0", cobalt: "#405CFF", ivory: "#F5F1E8" };
+  function bfFace(cr, i) {
+    const h = (cr.hair || i + 1) - 1, sk = BF_SKIN[h % BF_SKIN.length], hc = ["#292A2E", "#6b3e2a", "#292A2E", "#c9a16b", "#292A2E", "#8a4b2e", "#292A2E", "#4a2a1a"][h];
+    return `<svg class="bf-face" viewBox="0 0 60 60" aria-hidden="true"><rect width="60" height="60" rx="14" fill="${BF_AVBG[cr.av] || "#405CFF"}"/>
+      <path d="M10 60 q20 -22 40 0z" fill="#292A2E"/><circle cx="30" cy="30" r="15" fill="${sk}"/><path d="${BF_HAIR[h]}" fill="${hc}"/>
+      <circle cx="24" cy="31" r="1.8" fill="#292A2E"/><circle cx="36" cy="31" r="1.8" fill="#292A2E"/><path d="M25 37 q5 4 10 0" stroke="#292A2E" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+      ${cr.tier === "Celebrity" ? `<path d="M44 10 l2 4 4 1 -3 3 1 4 -4 -2 -4 2 1 -4 -3 -3 4 -1z" fill="#ffd36b"/>` : ""}${cr.tier === "Affiliate" ? `<rect x="40" y="8" width="14" height="9" rx="2" fill="#292A2E"/><text x="47" y="15" text-anchor="middle" font-size="6" font-family="monospace" fill="#64DCC0">%</text>` : ""}</svg>`;
+  }
+  function q3New() { return { picked: [], freedom: "guide", disclose: true, done: false }; }
+  function q3Calc(s, c) {
+    const C = s.scroll.cast, P = c.picked.map((id) => C.creators.find((x) => x.id === id));
+    const spend = P.reduce((a, x) => a + x.cost, 0);
+    if (!P.length) return { P, spend, reach: 0, trust: 0, memory: 0, commerce: 0, drift: false, comm: 0 };
+    const fr = c.freedom, drift = fr === "free" && P.some((x) => x.rel < 5);
+    const reach = bfClamp(Math.round(P.reduce((a, x) => a + x.reach, 0) * 4), 0, 100);
+    let trust = (P.reduce((a, x) => a + x.cred * 0.6 + x.rel * 0.4, 0) / P.length) * 10 + { script: -12, guide: 0, free: 6 }[fr];
+    if (!c.disclose) trust -= 25; if (drift) trust -= 10;
+    const mems = P.map((x) => x.memory).sort((a, b) => b - a);
+    const memory = mems[0] * 6 + mems.slice(1).reduce((a, x) => a + x, 0) * 1.5 + { script: 8, guide: 4, free: -6 }[fr];
+    const commerce = P.reduce((a, x) => a + (x.commerce * x.rel) / 10, 0) * 3;
+    const affs = P.filter((x) => x.commission), comm = affs.length ? affs.reduce((a, x) => a + x.commission, 0) / affs.length : 0;
+    return { P, spend, reach, trust: bfClamp(Math.round(trust), 0, 100), memory: bfClamp(Math.round(memory), 0, 100), commerce: bfClamp(Math.round(commerce), 0, 100), drift, comm, affs: affs.length };
+  }
+  function q3Body(s) {
+    const C = s.scroll.cast, c = Q.cur, R = q3Calc(s, c), left = C.budget - R.spend;
+    const meters = [["reach", "Projected reach"], ["trust", "Trust"], ["memory", "Brand memory"], ["commerce", "Commercial potential"]];
+    const meterHtml = `<div class="q3-meters">${meters.map((m) => `<div class="q3-m${R[m[0]] >= 50 ? " is-ok" : ""}"><span class="mono">${m[1]}</span><i style="--w:${R[m[0]]}%"></i><b>${R[m[0]]}</b></div>`).join("")}</div>`;
+    if (c.done) {
+      const Rr = Q.r.l3, tiers = [...new Set(Rr.tiers)];
+      const lines = [
+        `Roster: <b>${Rr.names.map(esc).join(", ")}</b> for ${bfMoney(Rr.spend)} of ${bfMoney(C.budget)}.`,
+        `${tiers.length >= 3 ? "A mixed cast: different creators doing different jobs." : tiers.includes("Celebrity") ? "Celebrity-led: big reach and memory, less natural trust." : tiers.includes("Niche") ? "Community-led: high trust and relevance, smaller reach." : "A focused cast."} ${Rr.affs ? `Affiliates add sales power, at ${Math.round(Rr.comm * 100)}% commission on the sales they drive.` : ""}`,
+        `${C.freedom.find((f) => f.id === Rr.freedom).k}: ${Rr.freedom === "guide" ? "voices stay authentic, claims stay accurate." : Rr.freedom === "script" ? "consistent, but it sounds like an ad, and trust dips." : Rr.drift ? "authentic, but an off-brief creator drifted into vague claims." : "authentic, with some risk to the message."}${Rr.disclose ? "" : " <b>No disclosure</b>: trust took a hit, and in many markets that's a rule, not a choice."}`
+      ];
+      return `<div class="q3-done">${meterHtml}</div>${bfDone(s, "The biggest audience isn't always the right one.", lines, "Next: go live")}`;
+    }
+    return `<div class="q3">
+      <div class="q3-head">
+        <p class="bf-brief">SIP STUDIO wants the bottle known <i>and</i> selling. Cast creators within <b>${bfMoney(C.budget)}</b> (fictional). Affiliates cost little up front but take a commission on each sale.</p>
+        <div class="q3-budget${left < 0 ? " is-over" : ""}"><span class="mono">Budget left</span><b>${bfMoney(left)}</b><i style="--w:${bfClamp(R.spend / C.budget * 100, 0, 100)}%"></i></div>
+      </div>
+      <div class="q3-room">
+        <div class="q3-wall" role="group" aria-label="Creators">${C.creators.map((cr, i) => { const on = c.picked.includes(cr.id), cant = !on && cr.cost > left;
+          return `<button class="q3-card q3-card--${cr.tier.toLowerCase()}${on ? " is-on" : ""}" data-action="q-l3pick" data-id="${cr.id}" data-fk="cr-${cr.id}" aria-pressed="${on}" ${cant ? "disabled" : ""}>
+            <span class="q3-card__tier mono">${esc(cr.tier)}</span>${bfFace(cr, i)}
+            <b>${esc(cr.name)}</b><span class="mono q3-card__h">${esc(cr.handle)} · ${esc(cr.fol)}</span>
+            <span class="q3-card__st">${esc(cr.style)}</span>
+            <span class="q3-card__pm"><em>+ ${esc(cr.plus)}</em><em>− ${esc(cr.minus)}</em></span>
+            <span class="q3-card__stats mono"><span>Reach ${cr.reach}</span><span>Fit ${cr.rel}</span><span>Cred ${cr.cred}</span></span>
+            <span class="q3-card__cost mono">${bfMoney(cr.cost)}${cr.commission ? ` + ${Math.round(cr.commission * 100)}% per sale` : ""}</span>
+            <span class="q3-card__on mono">${on ? "Cast ✓" : cant ? "Over budget" : "Cast +"}</span></button>`; }).join("")}</div>
+        <aside class="q3-side">
+          <p class="mono bf-k">Your roster · ${c.picked.length}</p>
+          <div class="q3-roster">${R.P.length ? R.P.map((cr) => `<span class="q3-chip">${bfFace(cr, C.creators.indexOf(cr))}${esc(cr.name)}</span>`).join("") : `<span class="mono q3-empty">Nobody cast yet</span>`}</div>
+          <p class="mono bf-k">Creative freedom</p>
+          <div class="q3-free" role="group" aria-label="Creative freedom">${C.freedom.map((f) => `<button class="q3-f${c.freedom === f.id ? " is-on" : ""}" data-action="q-l3free" data-id="${f.id}" data-fk="fr-${f.id}" aria-pressed="${c.freedom === f.id}"><b>${esc(f.k)}</b><span>${esc(f.p)}</span></button>`).join("")}</div>
+          <label class="q3-disc"><input type="checkbox" data-q3disc ${c.disclose ? "checked" : ""}> Require clear #ad disclosure</label>
+          ${meterHtml}
+          ${R.drift ? `<p class="q3-warn">⚠ Free rein + an off-brief creator: messages may drift into vague or inaccurate claims.</p>` : ""}
+          <button class="btn btn--pink btn--big" data-action="q-l3lock" data-fk="l3lock" ${R.P.length && left >= 0 ? "" : "disabled"}>Lock the roster ▸</button>
+          <p class="mono bf-note">Fictional creators. Ratings and projections are illustrative; several rosters work.</p>
+        </aside>
+      </div>
+    </div>`;
+  }
+  function q3Lock(s) {
+    const c = Q.cur, R = q3Calc(s, c), C = s.scroll.cast;
+    if (!R.P.length || R.spend > C.budget) return "bad";
+    const mean = (R.reach + R.trust + R.memory + R.commerce) / 4;
+    const score = Math.min(200, Math.round((mean / 100) * 200 * 1.12));
+    c.done = true;
+    Q.r.l3 = { score, reach: R.reach, trust: R.trust, memory: R.memory, commerce: R.commerce, spend: R.spend, names: R.P.map((x) => x.name), tiers: R.P.map((x) => x.tier), freedom: c.freedom, disclose: c.disclose, drift: R.drift, comm: R.comm, affs: R.affs };
+    Q.fresh = bfFlags(s, ["reach", "trust", "memory", "commerce"].every((k) => R[k] >= 50) && c.disclose ? ["casting"] : []); bfSaveRun(s);
+    return "badge";
+  }
+
+  /* ==========================================================================
+     LEVEL 04 · YOU'RE LIVE! · a livestream shop with real trade-offs
+     ========================================================================== */
+  function q4New(s) {
+    const L = s.scroll.live, r3 = Q.r.l3 || { reach: 40, trust: 50, comm: 0, affs: 0 };
+    const stock = {}, orders = {}; L.variants.forEach((v) => { stock[v.id] = v.stock; orders[v.id] = 0; });
+    return { round: 0, viewers: Math.round(400 + r3.reach * 14), peak: 0, conf: Math.round(30 + r3.trust * 0.3), hype: 0, disc: 0, excl: false, stories: 0, demos: 0, concerns: 0, ignored: 0,
+      stock, orders, units: 0, gmv: 0, gross: 0, log: [], last: null, done: false };
+  }
+  const Q4_PF = [1, 0.85, 0.75, 0.65];
+  function q4Money(s, c) {
+    const L = s.scroll.live, U = L.unit, r3 = Q.r.l3 || { comm: 0, affs: 0 };
+    const rr = c.conf >= 70 ? 0.02 : c.conf >= 50 ? 0.05 : 0.09;
+    const revenue = c.gross * (1 - rr), fees = revenue * U.fee, product = c.units * (U.cogs + U.ship), comm = r3.affs ? revenue * 0.3 * r3.comm : 0;
+    return { gmv: c.gmv, revenue, fees, product, comm, rr, contribution: revenue - fees - product - comm, units: c.units };
+  }
+  function q4Act(s, a) {
+    const L = s.scroll.live, U = L.unit, c = Q.cur, b = L.beats[c.round];
+    const good = a === b.need || b.need === "any", alt = a === b.alt;
+    let dc = 0, dv = 1, say = "";
+    if (a === "demo") { dc = ["functional", "concern"].includes(b.fx) ? 16 : 6; dv = 1.06; c.demos++; say = "You fill it with ice and shake it upside down. Not a drop."; }
+    if (a === "answer") { dc = b.fx === "question" ? 14 : 3; say = b.fx === "question" ? "“Top rack, yes. The lid seal comes out for cleaning.”" : "You answer, but it wasn't really a question."; }
+    if (a === "exclusive") { if (!c.excl) { c.excl = true; c.hype += 0.3; dv = 1.15; dc = b.fx === "variety" ? 10 : b.fx === "price" ? 6 : 3; say = "Live Pink, only 120 made, only on this stream."; } else { say = "You already revealed it. The chat noticed."; } }
+    if (a === "story") { dc = b.fx === "price" ? 12 : 6; c.stories++; say = "Why SIP STUDIO exists: one bottle for years, not plastic for weeks."; }
+    if (a === "discount") { c.disc = Math.min(3, c.disc + 1); dc = -2; say = `${c.disc > 1 ? "Another" : "A"} discount: ${Math.round((1 - Q4_PF[c.disc]) * 100)}% off now.`; }
+    if (a === "concern") { dc = b.fx === "concern" ? 20 : 2; if (b.fx === "concern") c.concerns++; say = b.fx === "concern" ? "You show the double seal and the lifetime lid guarantee." : "You reassure everyone about a worry nobody raised."; }
+    if (!good && !alt && b.need !== "any") { dc -= 6; c.ignored++; }
+    c.conf = bfClamp(c.conf + dc, 0, 100);
+    const conv = 0.01 * Math.pow(c.conf / 50, 1.4) * (1 + c.hype) * (1 + 0.45 * c.disc) * (b.fx === "close" ? 1.6 : 1);
+    let want = Math.round(c.viewers * conv), sold = 0;
+    const mix = c.excl ? { pink: 0.4, ivory: 0.3, cobalt: 0.3 } : { ivory: 0.55, cobalt: 0.45, pink: 0 };
+    const take = {}; L.variants.forEach((v) => { take[v.id] = Math.min(c.stock[v.id], Math.round(want * mix[v.id])); });
+    let spill = want - Object.values(take).reduce((x, y) => x + y, 0);
+    L.variants.forEach((v) => { if (spill > 0 && (v.id !== "pink" || c.excl)) { const add = Math.min(spill, c.stock[v.id] - take[v.id]); take[v.id] += add; spill -= add; } });
+    L.variants.forEach((v) => { const n = take[v.id], list = v.exclusive ? U.exclusivePrice : U.price; c.stock[v.id] -= n; c.orders[v.id] += n; sold += n; c.gmv += n * list; c.gross += n * list * Q4_PF[c.disc]; });
+    c.units += sold; c.peak = Math.max(c.peak, c.viewers);
+    c.viewers = Math.max(150, Math.round(c.viewers * dv * (1 + (c.conf - 50) / 300)));
+    c.last = { a, good: good || alt, dc, sold, say };
+    c.log.push({ q: b.q, a, good: good || alt, dc, sold });
+    c.round += 1;
+    if (c.round >= L.rounds) {
+      const M = q4Money(s, c);
+      const score = Math.round(125 * bfClamp(M.contribution / 6000, 0, 1) + 125 * (c.conf / 100));
+      c.done = true;
+      Q.r.l4 = { score, conf: c.conf, peak: c.peak, units: M.units, gmv: M.gmv, revenue: M.revenue, fees: M.fees, product: M.product, comm: M.comm, rr: M.rr, contribution: M.contribution, disc: c.disc, excl: c.excl, stories: c.stories, demos: c.demos, concerns: c.concerns, ignored: c.ignored, orders: Object.assign({}, c.orders) };
+      Q.fresh = bfFlags(s, M.contribution > 0 && c.disc <= 1 ? ["live"] : []); bfSaveRun(s);
+      return "badge";
+    }
+    return dc >= 10 ? "ok" : dc < 0 ? "bad" : "pick";
+  }
+  function q4Comments(s, c) {
+    const L = s.scroll.live, ch = L.chatter, r = c.round, out = [];
+    for (let k = 0; k < 3; k++) out.push({ by: "@" + ["sunnysip", "kopi_kat", "deskgoblin", "trailtam", "minimalmo", "gymgwen", "ricebowlrae", "plantdad"][(r * 3 + k) % 8], t: ch[(r * 3 + k) % ch.length] });
+    if (c.last) {
+      const re = { demo: "WAIT the ice test 😳", answer: "ok that answers it, thanks!", exclusive: "PINK 😍😍 only on live??", story: "love a brand with a reason", discount: c.disc > 1 ? "another discount… I'll just wait for 50% lol" : "discount!! adding to cart", concern: "the double seal thing sold me tbh" }[c.last.a];
+      out.push({ by: "@viewer" + (r * 37 % 90 + 10), t: re, hot: true });
+      if (!c.last.good && L.beats[r - 1] && L.beats[r - 1].need !== "any") out.push({ by: L.beats[r - 1].by, t: "…still waiting for an answer to my question", hot: true });
+    }
+    return out;
+  }
+  function q4Body(s) {
+    const L = s.scroll.live, c = Q.cur, M = q4Money(s, c);
+    if (c.done) {
+      const R = Q.r.l4;
+      const lines = [
+        `<b>${fmt(R.units)} bottles</b> sold: GMV ${bfMoney(R.gmv)}, revenue ${bfMoney(R.revenue)} after discounts and ${Math.round(R.rr * 100)}% returns, contribution <b>${bfMoney(R.contribution)}</b> after product, shipping, fees${R.comm ? " and affiliate commission" : ""}.`,
+        R.disc >= 2 ? `You discounted ${R.disc}×. Orders went up, the price per bottle went down, and part of the audience learned to wait for the next deal.` : R.disc === 1 ? "One discount: a nudge, not a habit." : "No discounts. Confidence did the selling.",
+        `${R.demos ? `${R.demos} demo${R.demos > 1 ? "s" : ""}` : "No demos"}, ${R.concerns ? "the leak worry handled" : "the leak worry not addressed"}, ${R.ignored ? `${R.ignored} question${R.ignored > 1 ? "s" : ""} left hanging` : "every question answered"}. Final confidence: ${R.conf}/100.`
+      ];
+      return `${bfDone(s, "Selling live is part show, part spreadsheet.", lines, "Next: judge the results")}`;
+    }
+    const b = L.beats[c.round], cm = q4Comments(s, c);
+    return `<div class="q4">
+      <div class="q4-stage">
+        <div class="q4-live">
+          <div class="q4-live__top"><span class="q4-dot mono">● LIVE</span><span class="mono q4-view"><b data-qv="${c.viewers}">${fmt(c.viewers)}</b> watching</span><span class="mono q4-rd">Round ${c.round + 1}/${L.rounds}</span></div>
+          <div class="q4-set" aria-hidden="true">
+            <div class="q4-host"><svg viewBox="0 0 120 120"><circle cx="60" cy="46" r="22" fill="#d9a37a"/><path d="M36 42 q24 -34 48 0 q-4 -16 -24 -16 q-20 0 -24 16z" fill="#292A2E"/><circle cx="52" cy="48" r="2.6" fill="#292A2E"/><circle cx="68" cy="48" r="2.6" fill="#292A2E"/><path d="M52 57 q8 7 16 0" stroke="#292A2E" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M20 120 q40 -56 80 0z" fill="#405CFF"/><rect x="50" y="76" width="20" height="5" rx="2" fill="#F5F1E8"/></svg></div>
+            <div class="q4-bottles">${L.variants.map((v) => `<div class="q4-b${v.exclusive && !c.excl ? " is-hidden" : ""}${c.last && c.last.a === "demo" ? " is-demo" : ""}">${bfBottle(v.c, { ice: c.last && c.last.a === "demo" })}</div>`).join("")}</div>
+            <div class="q4-hearts">${"<i></i>".repeat(bfClamp(Math.round(c.conf / 14 + c.hype * 6), 2, 10))}</div>
+          </div>
+          <div class="q4-chat" aria-live="polite">${cm.map((x) => `<p class="${x.hot ? "is-hot" : ""}"><b>${esc(x.by)}</b> ${esc(x.t)}</p>`).join("")}</div>
+          <div class="q4-pin"><span class="mono">📌 ${esc(b.by)}</span><p>${esc(b.q)}</p></div>
+        </div>
+        <div class="q4-console">
+          ${c.last ? `<p class="q4-fb${c.last.good ? " is-good" : c.last.dc < 0 ? " is-bad" : ""}" role="status"><span class="mono">Last move · confidence ${c.last.dc >= 0 ? "+" : ""}${c.last.dc} · ${c.last.sold} sold</span>${esc(c.last.say)}</p>` : `<p class="q4-fb"><span class="mono">You're live</span>Read the pinned comment, pick a move. Take your time: nothing happens until you choose.</p>`}
+          <div class="q4-acts" role="group" aria-label="Your move">${L.actions.map((a) => `<button class="q4-a q4-a--${a.id}" data-action="q-l4act" data-id="${a.id}" data-fk="l4-${a.id}"><b>${esc(a.k)}</b><span>${esc(a.p)}</span>${a.id === "discount" && c.disc ? `<em class="mono">${Math.round((1 - Q4_PF[c.disc]) * 100)}% off now</em>` : ""}${a.id === "exclusive" && c.excl ? `<em class="mono">Revealed</em>` : ""}</button>`).join("")}</div>
+          <div class="q4-conf"><span class="mono">Customer confidence</span><i style="--w:${c.conf}%"></i><b>${c.conf}</b></div>
+          <div class="q4-inv">${L.variants.map((v) => `<div class="q4-v${v.exclusive && !c.excl ? " is-locked" : ""}"><span class="q4-sw" style="background:${v.c}"></span><b>${esc(v.k)}</b><span class="mono">${v.exclusive && !c.excl ? "secret" : `${c.stock[v.id]} left · ${c.orders[v.id]} sold`}</span><i style="--w:${(c.stock[v.id] / v.stock) * 100}%"></i></div>`).join("")}</div>
+          <div class="q4-cash">${[["Orders", fmt(c.units)], ["GMV", bfMoney(M.gmv)], ["Revenue*", bfMoney(c.gross)], ["Contribution*", bfMoney(M.contribution)]].map((x) => `<div><span class="mono">${x[0]}</span><b>${x[1]}</b></div>`).join("")}</div>
+          <p class="mono bf-note">* Live estimates before returns are known; fees 8%, product + shipping S$12 a bottle${(Q.r.l3 || {}).affs ? ", affiliate commission on 30% of sales" : ""}. Illustrative.</p>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  /* ==========================================================================
+     LEVEL 05 · VIRAL OR VALUABLE? · results, an AI decision, the debrief
+     ========================================================================== */
+  function q5New() { return { ai: null, checks: { label: true, review: true, brand: true }, done: false }; }
+  function q5Dims() {
+    const r = Q.r, r2 = r.l2 || { reach: 0, hook: 0 }, r3 = r.l3 || { reach: 0, trust: 0, memory: 0, commerce: 0, disclose: false }, r4 = r.l4 || { peak: 0, conf: 0, contribution: 0, stories: 0, excl: false, demos: 0 };
+    const attention = Math.round(0.4 * bfClamp(r2.reach / 45 * 100, 0, 100) + 0.3 * r3.reach + 0.3 * bfClamp(r4.peak / 25, 0, 100));
+    const trust = Math.round(bfClamp(0.4 * r3.trust + 0.45 * r4.conf + (r3.disclose ? 15 : 0), 0, 100));
+    const memory = Math.round(0.35 * r3.memory + 0.25 * (r2.hook / 2) * 100 + 0.4 * bfClamp(r4.stories * 35 + (r4.excl ? 25 : 0) + r4.demos * 10, 0, 100));
+    const value = Math.round(0.6 * bfClamp(r4.contribution / 6000 * 100, 0, 100) + 0.4 * r3.commerce);
+    return { attention, trust, memory, value };
+  }
+  function q5AiFx(c) {
+    const n = Object.values(c.checks).filter(Boolean).length;
+    if (c.ai === "auto") return { speed: 95, cost: 95, quality: 30, trust: 15, q: 0.2 };
+    if (c.ai === "human") return { speed: 25, cost: 30, quality: 80 + (c.checks.brand ? 5 : 0), trust: 70 + (c.checks.review ? 10 : 0), q: 0.7 };
+    if (c.ai === "hybrid") return { speed: 75, cost: 70, quality: 50 + n * 12, trust: 40 + n * 15 + (c.checks.label ? 5 : 0), q: 0.55 + n * 0.15 };
+    return null;
+  }
+  function q5Body(s) {
+    const S = s.scroll, c = Q.cur, D = q5Dims(), r4 = Q.r.l4 || {}, r2 = Q.r.l2 || {};
+    const views = (r2.reach || 0) * 1000 + (r4.peak || 0) * 6;
+    const dims = [["attention", "Attention", "pink"], ["trust", "Trust", "mint"], ["memory", "Brand memory", "cobalt"], ["value", "Commercial value", "ivory"]];
+    const fx = q5AiFx(c);
+    const ladder = [["Views", fmt(views), "People who saw something"], ["Engaged", fmt(Math.round(views * ((r2.comp || 0.3) * 0.12))), "Liked, saved, shared or commented"], ["Orders", fmt(r4.units || 0), "Sales volume on the stream"], ["GMV", bfMoney(r4.gmv || 0), "Goods value at list price"], ["Revenue", bfMoney(r4.revenue || 0), "After discounts and returns"], ["Contribution", bfMoney(r4.contribution || 0), "After product, shipping, fees, commission"]];
+    if (c.done) return q5Debrief(s, D);
+    return `<div class="q5">
+      <p class="bf-brief">The campaign's over. Here's what your decisions added up to, then one last call about how SIP STUDIO makes content next.</p>
+      <div class="q5-dash">
+        <div class="q5-dims">${dims.map((d, i) => `<div class="q5-d q5-d--${d[2]}" style="--v:${D[d[0]]};--i:${i}"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42" class="q5-d__bg"/><circle cx="50" cy="50" r="42" class="q5-d__fg" pathLength="100" style="stroke-dasharray:${D[d[0]]} 100"/></svg><b>${D[d[0]]}</b><span class="mono">${d[1]}</span></div>`).join("")}</div>
+        <div class="q5-ladder"><p class="mono bf-k">Views aren't value · your campaign, top to bottom</p>
+          <ol>${ladder.map((x, i) => `<li style="--i:${i}"><span class="mono">${x[0]}</span><b>${x[1]}</b><em>${x[2]}</em></li>`).join("")}</ol></div>
+      </div>
+      <div class="q5-ai">
+        <h3>Next campaign: who makes the content?</h3>
+        <div class="q5-opts" role="group" aria-label="Production approach">${S.ai.map((o) => `<button class="q5-o q5-o--${o.id}${c.ai === o.id ? " is-on" : ""}" data-action="q-l5ai" data-id="${o.id}" data-fk="ai-${o.id}" aria-pressed="${c.ai === o.id}"><b>${esc(o.k)}</b><span>${esc(o.p)}</span></button>`).join("")}</div>
+        <div class="q5-checks" role="group" aria-label="Safeguards">${S.checks.map((k) => `<label class="${c.ai === "auto" ? "is-off" : ""}"><input type="checkbox" data-q5chk="${k.id}" ${c.checks[k.id] && c.ai !== "auto" ? "checked" : ""} ${c.ai === "auto" ? "disabled" : ""}> ${esc(k.k)}</label>`).join("")}${c.ai === "auto" ? `<p class="mono q5-auto">Auto-posting skips review and labels by design.</p>` : ""}</div>
+        ${fx ? `<div class="q5-fx">${[["speed", "Speed"], ["cost", "Cost saving"], ["quality", "Creative quality"], ["trust", "Audience trust"]].map((x) => `<div class="q5-f${fx[x[0]] < 40 ? " is-low" : ""}"><span class="mono">${x[1]}</span><i style="--w:${fx[x[0]]}%"></i></div>`).join("")}<p class="mono bf-note">Projected, illustrative. AI-made doesn't mean effective; it means fast.</p></div>` : ""}
+        <button class="btn btn--pink btn--big" data-action="q-l5go" data-fk="l5go" ${c.ai ? "" : "disabled"}>Make the call ▸</button>
+      </div>
+    </div>`;
+  }
+  function q5Debrief(s, D) {
+    const r = Q.r, r1 = r.l1 || {}, r2 = r.l2 || {}, r3 = r.l3 || {}, r4 = r.l4 || {}, r5 = r.l5 || {}, S = s.scroll;
+    const viral = D.attention >= 60, valuable = D.value >= 60;
+    const verdict = viral && valuable ? "Viral AND valuable." : viral ? "Viral, not (yet) valuable." : valuable ? "Valuable, quietly." : "Neither, this time. Plenty to learn.";
+    const worked = [], improve = [], trade = [];
+    if (r2.passed >= 5) worked.push(`Relevance spread SIP STUDIO to ${r2.passed} communities.`); else improve.push(`Only ${r2.passed || 0} communities passed in Level 02: a stronger hook or adapted creative earns wider testing.`);
+    if (r2.broadEarly) trade.push("You chose speed over signal: an early broad push bought a moment of reach and cost some momentum.");
+    if (r3.trust >= 60) worked.push(`Your cast earned trust (${r3.trust}).`); else improve.push("Your cast was light on trust: niche and credible creators fix that.");
+    if (r3.reach >= 70 && r3.trust < 60) trade.push("You traded trust for reach in casting.");
+    if (r3.freedom === "script") trade.push("Scripting creators bought consistency at the cost of authenticity.");
+    if (!r3.disclose) improve.push("Disclose partnerships. Always.");
+    if (r4.disc >= 2) { trade.push(`Discounting ${r4.disc}× pushed GMV to ${bfMoney(r4.gmv)} while contribution stayed at ${bfMoney(r4.contribution)}.`); improve.push("Fewer discounts, more demos: confidence converts without eating margin."); }
+    if (r4.contribution > 0 && r4.disc <= 1) worked.push(`The stream made money: ${bfMoney(r4.contribution)} contribution.`);
+    if (r4.contribution <= 0) improve.push("The stream sold but didn't make money once costs came off.");
+    if (r4.concerns) worked.push("You faced the leak worry head-on."); else improve.push("An unaddressed concern lingers in the comments, and in returns.");
+    if (r5.ai === "hybrid" && r5.checks === 3) worked.push("Your AI plan is fast, reviewed and labelled.");
+    if (r5.ai === "auto") improve.push("Auto-posted, unreviewed AI content is fast and cheap, and risky for quality, accuracy and trust.");
+    if (r5.ai === "human") trade.push("Human-only production protects quality but limits how many versions you can test.");
+    if (r1.wild) worked.push("As a viewer, you let BLIP's wildcards widen your feed.");
+    const top = (S.cats.filter((c) => (r1.top || []).includes(c.id)).map((c) => c.k)).join(", ");
+    return `<div class="q5-deb">
+      <div class="q5-verdict"><p class="mono bf-k">Your campaign, decoded</p><h3 id="bf-clear-h" tabindex="-1">${esc(verdict)}</h3>
+        <div class="q5-dims q5-dims--sm">${[["attention", "Attention"], ["trust", "Trust"], ["memory", "Memory"], ["value", "Value"]].map((d) => `<div class="q5-d" style="--v:${D[d[0]]}"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42" class="q5-d__bg"/><circle cx="50" cy="50" r="42" class="q5-d__fg" pathLength="100" style="stroke-dasharray:${D[d[0]]} 100"/></svg><b>${D[d[0]]}</b><span class="mono">${d[1]}</span></div>`).join("")}</div></div>
+      <div class="q5-cols">
+        <div class="q5-col q5-col--w"><h4>What worked</h4><ul>${(worked.length ? worked : ["You finished. That's the first thing that works."]).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
+        <div class="q5-col q5-col--i"><h4>What to improve</h4><ul>${(improve.length ? improve : ["Honestly, not much. Try a different strategy and compare."]).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
+        <div class="q5-col q5-col--t"><h4>Trade-offs you made</h4><ul>${(trade.length ? trade : ["You played it balanced: no big bets, no big sacrifices."]).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
+      </div>
+      <p class="q5-you mono">As a scroller you trained BLIP on ${esc(top || "a bit of everything")} · as an operator you passed ${r2.passed || 0} communities · as a strategist you cast ${(r3.names || []).length} creators · as a host you sold ${fmt(r4.units || 0)} bottles · total ${fmt(Object.values(r).reduce((a, x) => a + (x.score || 0), 0))} XP</p>
+      ${Q.fresh.length ? `<p class="mono bf-clear__b">Unlocked: ${Q.fresh.map(esc).join(" · ")}</p>` : ""}
+      <button class="btn btn--pink btn--big" data-action="q-finale" data-fk="qfin">Enter the season finale ▸</button>
+    </div>`;
+  }
+  function q5Go(s) {
+    const c = Q.cur; if (!c.ai) return "bad";
+    const D = q5Dims(), fx = q5AiFx(c), mean = (D.attention + D.trust + D.memory + D.value) / 4;
+    const nChecks = c.ai === "auto" ? 0 : Object.values(c.checks).filter(Boolean).length;
+    const score = Math.round(100 * Math.min(1, fx.q) + 100 * (mean / 100));
+    c.done = true; Q.r.l5 = { score, ai: c.ai, checks: nChecks, dims: D };
+    /* the run is complete: record it */
+    const A = bfStat(s), tot = Object.values(Q.r).reduce((a, x) => a + (x.score || 0), 0), max = s.scroll.levels.reduce((a, l) => a + l.max, 0);
+    A.plays += 1; A.best = Math.max(A.best, tot); A.bestPct = Math.round((A.best / max) * 100);
+    A.runs = [{ at: new Date().toISOString(), score: tot, max, dims: D }].concat(A.runs || []).slice(0, 10);
+    A.last = { score: tot, dims: D, at: new Date().toISOString() }; A.run = null; save();
+    const flags = ["finale"]; if (["attention", "trust", "memory", "value"].every((k) => D[k] >= 60)) flags.push("valuable");
+    Q.fresh = bfFlags(s, flags);
+    return "finish";
+  }
+
+  /* ==========================================================================
+     THE FINAL UNFOLD · season finale (reads real saved progress)
+     ========================================================================== */
+  function bfFinale(s) {
+    const S = s.scroll, P = bfPeek(s);
+    const list = LIVE.map((x) => ({ s: x, done: x.id === s.id ? (P.plays || 0) > 0 : statusChip(x).indexOf("chip--done") >= 0 }));
+    const n = list.filter((x) => x.done).length;
+    return `<div class="qf">
+      <div class="qf-sky" aria-hidden="true">${Array.from({ length: 28 }, (_, i) => `<i style="--x:${(i * 37) % 100}%;--d:${(i % 7) * 0.35}s;--c:${["#FF72B6", "#64DCC0", "#405CFF", "#F5F1E8"][i % 4]}"></i>`).join("")}</div>
+      <p class="mono qf-k">Final level complete${n === list.length ? " · Season complete" : ""}</p>
+      <h2 id="game-h" class="qf-t" tabindex="-1"><span>The final</span><span>UNFOLD</span></h2>
+      <ol class="qf-tiles">${list.map((x, i) => `<li class="qf-tile${x.done ? " is-done" : ""}" style="--i:${i}"><span class="mono">${esc(x.s.number)}</span><b>${esc(x.s.shortTitle || x.s.title)}</b><em class="mono">${x.done ? "Completed" : "Not yet played"}</em></li>`).join("")}</ol>
+      <p class="mono qf-count">${n} of ${list.length} sessions completed on this device${n < list.length ? " · the others are waiting for you" : ""}</p>
+      <p class="qf-end"><span>${esc(S.finale.line1)}</span><span>${esc(S.finale.line2)}</span></p>
+      <p class="qf-sign">${esc(S.finale.sign)}</p>
+      <div class="qf-act"><button class="btn btn--pink" data-action="q-start" data-fk="qstart">Replay Behind the Feed</button><a class="btn btn--ghost" href="#progress">My progress</a><a class="btn btn--ghost" href="#home">Back to the start</a></div>
+    </div>`;
+  }
+
+  /* ---------- rendering + actions ---------- */
+  const BF_LV = { l1: [q1New, q1Body], l2: [q2New, q2Body], l3: [q3New, q3Body], l4: [q4New, q4Body], l5: [q5New, q5Body] };
+  function bfInner(s) {
+    if (Q.view === "finale") return bfFinale(s);
+    if (Q.view === "intro") return bfIntro(s);
+    const L = bfLv(s, Q.li); return bfFrame(s, BF_LV[L.id][1](s));
+  }
+  function scrollShell(s) {
+    if (!Q || Q.sid !== s.id) newScroll(s);
+    return `<section class="game game--scroll" aria-labelledby="game-h" data-session="${esc(s.id)}" data-view="${esc(Q.view === "level" ? bfLv(s, Q.li).id : Q.view)}">
+      <div class="bf-bgfx" aria-hidden="true"></div>
+      <div class="wrap game__wrap"><div class="game__frame bf-frame" id="game">${bfInner(s)}</div></div>
+    </section>`;
+  }
+  let bfTick = 0;
+  function bfTicker() {
+    if (bfTick) return;
+    bfTick = setInterval(() => {
+      const el = document.querySelector("[data-qv]");
+      if (!el) { clearInterval(bfTick); bfTick = 0; return; }
+      if (reduceMotion()) return;
+      const base = +el.dataset.qv, t = Date.now() / 1000;
+      el.textContent = fmt(Math.max(1, Math.round(base * (1 + 0.025 * Math.sin(t * 1.7) + 0.012 * Math.sin(t * 4.3)))));
+    }, 900);
+  }
+  function bfRender(focusSel, top) {
+    const s = byId(Q.sid), el = document.getElementById("game");
+    if (!el) return;
+    const arena = el.closest(".game"); if (arena) arena.dataset.view = Q.view === "level" ? bfLv(s, Q.li).id : Q.view;
+    el.innerHTML = bfInner(s);
+    updateHeaderStat();
+    const tabs = document.querySelector(".tabs__stat"); if (tabs) tabs.textContent = tabStat(s);
+    if (el.querySelector("[data-qv]")) bfTicker();
+    const f = focusSel ? el.querySelector(focusSel) : null;
+    if (f) f.focus({ preventScroll: true });
+    if (top || !f) {
+      const h = el.querySelector("#bf-clear-h, #game-h");
+      if (h) h.focus({ preventScroll: true });
+      const tp = el.getBoundingClientRect().top;
+      if (top || tp < 60 || tp > window.innerHeight * 0.6) window.scrollTo({ top: window.scrollY + tp - 80, behavior: reduceMotion() ? "auto" : "smooth" });
+    }
+  }
+  function bfOpenLevel(s, i) { Q.view = "level"; Q.li = i; Q.fresh = []; Q.cur = BF_LV[bfLv(s, i).id][0](s); }
+  function qAction(a, t, s) {
+    if (!Q || Q.sid !== s.id) return;
+    const fk = t.dataset.fk ? `[data-fk="${t.dataset.fk}"]` : null, c = Q.cur;
+    const out = (snd, focus, top) => { if (snd) bfSfx(snd); return bfRender(focus, top); };
+    if (a === "q-sound") { SFX.set(!SFX.on); if (SFX.on) bfSfx("toggle"); announce(`Sound effects ${SFX.on ? "on" : "off"}.`); return bfRender('[data-fk="qsound"]'); }
+    if (a === "q-start") { Q.r = {}; const A = bfStat(s); A.run = null; save(); bfOpenLevel(s, 0); return out("stage", null, true); }
+    if (a === "q-resume") { const P = bfPeek(s).run; if (!P) return; Q.r = P.r || {}; bfOpenLevel(s, P.li); return out("stage", null, true); }
+    if (a === "q-finale") { Q.view = "finale"; return out("finish", null, true); }
+    if (a === "q-next") { if (Q.li < s.scroll.levels.length - 1) { bfOpenLevel(s, Q.li + 1); return out("stage", null, true); } return; }
+    if (Q.view !== "level" || !c) return;
+    /* level 1 */
+    if (a === "q-l1like" || a === "q-l1save") { if (c.done) return; const k = a === "q-l1like" ? "like" : "save"; c[k] = !c[k]; return out(c[k] ? "pick" : "tap", fk); }
+    if (a === "q-l1next" || a === "q-l1skip") { if (c.done) return; const snd = q1Act(s, a === "q-l1skip"); return out(snd, c.done ? "#bf-clear-h" : fk, c.done); }
+    /* level 2 */
+    if (a === "q-l2act") { if (c.done) return; c.sel = t.dataset.id; c.tgt = null; const tg = q2Targets(s, c, c.sel); if (tg.length === 1) c.tgt = tg[0]; return out("tap", fk); }
+    if (a === "q-l2tgt") { if (c.done) return; c.tgt = t.dataset.id; return out("pick", fk); }
+    if (a === "q-l2run") { if (c.done || !c.sel) return; if (["adapt", "explore"].includes(c.sel) && !c.tgt) return; const snd = q2Run(s); announce(c.hist[c.hist.length - 1].note); return out(snd, c.done ? "#bf-clear-h" : '[data-fk="l2run"]', c.done); }
+    /* level 3 */
+    if (a === "q-l3pick") { if (c.done) return; const id = t.dataset.id, i = c.picked.indexOf(id); if (i >= 0) c.picked.splice(i, 1); else c.picked.push(id); return out("pick", fk); }
+    if (a === "q-l3free") { if (c.done) return; c.freedom = t.dataset.id; return out("tap", fk); }
+    if (a === "q-l3lock") { if (c.done) return; const snd = q3Lock(s); return out(snd, "#bf-clear-h", true); }
+    /* level 4 */
+    if (a === "q-l4act") { if (c.done) return; const snd = q4Act(s, t.dataset.id); announce(c.done ? "Stream ended." : `${c.last.say} Confidence now ${c.conf}.`); return out(snd, c.done ? "#bf-clear-h" : fk, c.done); }
+    /* level 5 */
+    if (a === "q-l5ai") { if (c.done) return; c.ai = t.dataset.id; return out("pick", fk); }
+    if (a === "q-l5go") { if (c.done) return; const snd = q5Go(s); return out(snd, "#bf-clear-h", true); }
+  }
+  app.addEventListener("change", (e) => {
+    const t = e.target; if (!Q || !Q.cur || Q.view !== "level") return;
+    if (t.matches && t.matches("[data-q3disc]")) { Q.cur.disclose = t.checked; bfSfx("tap"); bfRender("[data-q3disc]"); }
+    if (t.matches && t.matches("[data-q5chk]")) { Q.cur.checks[t.dataset.q5chk] = t.checked; bfSfx("tap"); bfRender(`[data-q5chk="${t.dataset.q5chk}"]`); }
+  });
+  /* swipe on the Level 01 phone: up = watched, down = skip (buttons do the same) */
+  let bfSwY = null;
+  app.addEventListener("touchstart", (e) => { if (e.target.closest && e.target.closest("[data-q1swipe]") && !e.target.closest("button")) bfSwY = e.touches[0].clientY; }, { passive: true });
+  app.addEventListener("touchend", (e) => {
+    if (bfSwY == null) return; const dy = e.changedTouches[0].clientY - bfSwY; bfSwY = null;
+    if (Math.abs(dy) < 50 || !Q || !Q.cur || Q.view !== "level" || bfLv(byId(Q.sid), Q.li).id !== "l1") return;
+    const b = document.querySelector(dy < 0 ? '[data-action="q-l1next"]' : '[data-action="q-l1skip"]'); if (b) b.click();
+  }, { passive: true });
+
+  /* ==========================================================================
+     SESSION 06 · LEARN spreads (special blocks bf-*)
+     ========================================================================== */
+  function bfMiniPost(cat, i, o = {}) {
+    const bg = { pink: "#FF72B6", mint: "#64DCC0", cobalt: "#405CFF", ivory: "#F5F1E8" };
+    const C = { food: "pink", fit: "mint", game: "cobalt", travel: "mint", beauty: "pink", pets: "ivory", learn: "ivory", diy: "cobalt" }[cat];
+    return `<span class="bf-mini${o.x ? " is-x" : ""}" style="--bg:${bg[C]};--i:${i}"><svg viewBox="0 0 120 104" aria-hidden="true">${Q1_SCENE[cat]}</svg>${o.label ? `<em class="mono">${esc(o.label)}</em>` : ""}</span>`;
+  }
+  function bfLearn(kind, s) {
+    const L = s.learnArt;
+    if (kind === "bf-found") {
+      const F = L.found;
+      const ring = (n, r, cx, cy) => Array.from({ length: n }, (_, i) => { const a = (i / n) * Math.PI * 2 - Math.PI / 2; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; });
+      const fr = ring(5, 30, 50, 52), tp = ring(4, 34, 50, 52);
+      return `<div class="bf-w bf-found">
+        <p class="bf-credit"><span class="mono">Secondary reference</span>${esc(L.credit.t)} <a class="link" href="${esc(L.credit.url)}" target="_blank" rel="noopener">${esc(L.credit.label)}</a></p>
+        <div class="bff-cmp">
+          <figure class="bff-g bff-g--conn"><figcaption><span class="mono">Then</span><b>Connection-driven</b><em>You see what the people you follow post.</em></figcaption>
+            <svg viewBox="0 0 100 100" aria-hidden="true">${fr.map((p) => `<line x1="50" y1="52" x2="${p[0].toFixed(1)}" y2="${p[1].toFixed(1)}" class="bff-e"/>`).join("")}
+              ${fr.map((p, i) => `<g class="bff-n" style="--i:${i}"><circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="7" fill="#F5F1E8"/><circle cx="${p[0].toFixed(1)}" cy="${(p[1] - 1.5).toFixed(1)}" r="2.6" fill="#292A2E"/><path d="M${(p[0] - 4).toFixed(1)} ${(p[1] + 4.5).toFixed(1)} q4 -4 8 0" fill="#292A2E"/></g>`).join("")}
+              <circle cx="50" cy="52" r="10" fill="#FF72B6"/><text x="50" y="55" text-anchor="middle" font-size="6" font-family="monospace" fill="#292A2E">YOU</text></svg>
+            <p class="mono bff-tag">Friends · follows · their posts</p></figure>
+          <figure class="bff-g bff-g--int"><figcaption><span class="mono">Now</span><b>Interest-driven</b><em>You see what the system predicts you'll enjoy, from anyone.</em></figcaption>
+            <svg viewBox="0 0 100 100" aria-hidden="true">${tp.map((p, i) => `<line x1="50" y1="52" x2="${p[0].toFixed(1)}" y2="${p[1].toFixed(1)}" class="bff-e bff-e--live${i === 3 ? " is-x" : ""}" style="--i:${i}"/>`).join("")}
+              ${tp.map((p, i) => `<g class="bff-t${i === 3 ? " is-x" : ""}" style="--i:${i}"><rect x="${(p[0] - 9).toFixed(1)}" y="${(p[1] - 11).toFixed(1)}" width="18" height="22" rx="3" fill="${["#64DCC0", "#405CFF", "#F5F1E8", "#FF72B6"][i]}"/><path d="M${(p[0] - 2.5).toFixed(1)} ${(p[1] - 3).toFixed(1)} l6 3 -6 3z" fill="#292A2E"/></g>`).join("")}
+              <circle cx="50" cy="52" r="10" fill="#FF72B6"/><text x="50" y="55" text-anchor="middle" font-size="6" font-family="monospace" fill="#292A2E">YOU</text></svg>
+            <p class="mono bff-tag">Signals · predicted interest · <span class="bff-x">a wildcard</span></p></figure>
+        </div>
+        <ol class="bff-sig">${F.signals.map((x, i) => `<li style="--i:${i}"><span class="bff-sig__ic" aria-hidden="true">${["▶", "⏭", "♥", "↗", "★"][i]}</span><b>${esc(x.k)}</b><span>${esc(x.p)}</span></li>`).join("")}</ol>
+        <div class="bff-mix"><div class="bff-mix__row">${["diy", "diy", "fit", "diy", "travel", "fit", "diy", "fit"].map((c, i) => bfMiniPost(c, i, { x: i === 4, label: i === 4 ? "wildcard" : "" })).join("")}</div>
+          <p class="bf-big">${esc(F.mix)}</p></div>
+        <p class="mono bf-note">${esc(F.note)}</p>
+      </div>`;
+    }
+    if (kind === "bf-people") {
+      const P = L.people, star = (k) => P.stars.find((x) => x.k === k);
+      return `<div class="bf-w bf-people">
+        <div class="bfp-sky">
+          <svg class="bfp-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${P.people.map((p, i) => { const st = star(p.star), ox = (i % 2 ? 9 : -9), oy = (i % 2 ? 8 : -2); return `<line x1="${st.x}" y1="${st.y}" x2="${bfClamp(st.x + ox, 4, 96)}" y2="${bfClamp(st.y + oy + 10, 4, 96)}"/>`; }).join("")}</svg>
+          ${P.stars.map((st, i) => `<span class="bfp-star bfp-star--${st.c}" style="left:${st.x}%;top:${st.y}%;--i:${i}"><i aria-hidden="true"></i><b>${esc(st.k)}</b></span>`).join("")}
+          ${P.people.map((p, i) => { const st = star(p.star), ox = (i % 2 ? 9 : -9), oy = (i % 2 ? 8 : -2); return `<span class="bfp-who" style="left:${bfClamp(st.x + ox, 4, 96)}%;top:${bfClamp(st.y + oy + 10, 4, 96)}%;--i:${i}">${esc(p.who)}</span>`; }).join("")}
+        </div>
+        <p class="bf-big">Same passion. Different ages. One community.</p>
+        <div class="bfp-notes">${P.notes.map((n, i) => `<div class="bfp-note bfp-note--${i}"><b>${esc(n.k)}</b><p>${esc(n.p)}</p></div>`).join("")}</div>
+        <p class="mono bf-note">Fictional people and trend. Communities shown are examples, not data.</p>
+      </div>`;
+    }
+    if (kind === "bf-scroll") {
+      const S = L.scroll;
+      const ui = {
+        video: `<div class="bfs-v">${bfMiniPost("pets", 0)}</div>`,
+        comment: `<div class="bfs-c"><p><b>@mochifan</b> wait, the bottle survived??</p><p><b>@deskdiaries</b> which one is that</p><p class="is-me"><b>you</b> ↑ same question</p></div>`,
+        tag: `<div class="bfs-tag">${bfBottle("#405CFF")}<span class="mono">🛍 SIP STUDIO Bottle</span></div>`,
+        search: `<div class="bfs-s"><span class="bfs-sb">⌕ sip studio bottle review</span><span class="bfs-r">Leak test: 24h upside down</span><span class="bfs-r">Honest review after 1 month</span></div>`,
+        cart: `<div class="bfs-cart">${bfBottle("#405CFF")}<b>S$32</b><span class="mono">Deep Cobalt · Add to bag ✓</span></div>`,
+        post: `<div class="bfs-p"><span class="mono">● your post</span><p>my new bottle vs my cat. round 2</p><span class="mono">♥ 41</span></div>`
+      };
+      return `<div class="bf-w bf-scroll">
+        <ol class="bfs-row" aria-label="One possible journey">${S.steps.map((x, i) => `<li class="bfs-step" style="--i:${i}"><div class="bfs-ph">${ui[x.ui]}</div><span class="mono">${pad(i + 1)} · ${esc(x.k)}</span><p>${esc(x.t)}</p></li>`).join("")}</ol>
+        <div class="bfs-or"><p class="mono">…or she</p>${S.branches.map((b) => `<span>${esc(b)}</span>`).join("")}</div>
+        <p class="bf-big bf-big--s">${esc(S.brand)}</p>
+        <p class="mono bf-note">${esc(S.note)}</p>
+      </div>`;
+    }
+    if (kind === "bf-fame") {
+      const F = L.fame, keys = [["reach", "Reach"], ["relevance", "Relevance"], ["cred", "Credibility"], ["freedom", "Creative freedom"], ["commerce", "Commercial pull"]];
+      return `<div class="bf-w bf-fame">
+        <div class="bff-wall">${F.creators.map((c, i) => `<figure class="bff-pos bff-pos--${c.av}" style="--i:${i}"><span class="mono bff-pos__tier">${esc(c.tier)}</span>${bfFace(c, i)}<figcaption><b>${esc(c.name)}</b><span class="mono">${esc(c.handle)}</span></figcaption>
+          <ul class="bff-bars">${keys.map((k) => `<li><span class="mono">${k[1]}</span><i style="--w:${c.bars[k[0]] * 10}%"></i></li>`).join("")}</ul><p>${esc(c.job)}</p></figure>`).join("")}</div>
+        <p class="bf-big">The biggest audience isn't always the right one.</p>
+        <ul class="bff-rules">${F.rules.map((r, i) => `<li style="--i:${i}">${esc(r)}</li>`).join("")}</ul>
+        <p class="mono bf-note">${esc(F.note)}</p>
+      </div>`;
+    }
+    if (kind === "bf-shop") {
+      const H = L.shop, m = H.money, u = m.units;
+      const gmv = m.list * u, disc = m.discount * u, ret = m.returns * (m.list - m.discount), rev = gmv - disc - ret, cost = (m.cogs + m.fees + m.comm + m.ship) * u, con = rev - cost;
+      const steps = [["GMV", gmv, "100 bottles × S$32 list price", "g"], ["− Discounts", -disc, "S$6 off each, live only", "m"], ["− Returns", -ret, "4 bottles come back", "m"], ["= Revenue", rev, "What actually came in", "r"], ["− Costs", -cost, "Product, platform fees, commission, shipping", "m"], ["= Contribution", con, "What's left before overheads", "p"]];
+      const max = gmv;
+      return `<div class="bf-w bf-shop">
+        <div class="bfh-store">
+          <div class="bfh-live"><span class="mono bfh-dot">● LIVE · 1.2K</span>${bfBottle("#FF72B6", { cls: "bfh-bottle" })}${bfBottle("#405CFF", { cls: "bfh-bottle bfh-bottle--2" })}
+            <div class="bfh-cmts"><p><b>@kopi_kat</b> does it fit a car cup holder?</p><p><b>host</b> showing you now ↓</p></div>
+            <span class="bfh-buy mono">🛍 Buy · S$32</span></div>
+          <ol class="bfh-tags">${H.tags.map((x, i) => `<li style="--i:${i}"><span class="mono">${pad(i + 1)}</span><b>${esc(x.k)}</b><em>${esc(x.p)}</em></li>`).join("")}</ol>
+        </div>
+        <div class="bfh-money"><p class="mono bf-k">GMV ≠ revenue ≠ profit · an illustrative live sale</p>
+          <ol class="bfh-fall">${steps.map((x) => `<li class="bfh-f bfh-f--${x[3]}"><span class="mono">${esc(x[0])}</span><i style="--w:${Math.abs(x[1]) / max * 100}%"></i><b>${bfMoney(x[1])}</b><em>${esc(x[2])}</em></li>`).join("")}</ol></div>
+        <p class="bf-big bf-big--s">${esc(H.cannibal)}</p>
+        <p class="mono bf-note">${esc(H.note)}</p>
+      </div>`;
+    }
+    if (kind === "bf-ai") {
+      const A = L.ai;
+      return `<div class="bf-w bf-ai">
+        <div class="bfa-two">
+          <div class="bfa-m bfa-m--rec"><svg viewBox="0 0 120 80" aria-hidden="true"><rect x="10" y="10" width="100" height="60" rx="8" fill="#292A2E"/>${[0, 1, 2, 3].map((i) => `<rect x="${20 + i * 22}" y="22" width="16" height="22" rx="2" fill="${["#64DCC0", "#FF72B6", "#F5F1E8", "#405CFF"][i]}" class="bfa-card" style="--i:${i}"/>`).join("")}<path d="M20 56 h80" stroke="#64DCC0" stroke-width="2" stroke-dasharray="3 3"/><text x="60" y="66" text-anchor="middle" font-size="6" font-family="monospace" fill="#F5F1E8">RANKING…</text></svg>
+            <b>${esc(A.rec.k)}</b><p>${esc(A.rec.p)}</p></div>
+          <span class="bfa-vs" aria-hidden="true">≠</span>
+          <div class="bfa-m bfa-m--gen"><svg viewBox="0 0 120 80" aria-hidden="true"><rect x="10" y="10" width="100" height="60" rx="8" fill="#292A2E"/><g class="bfa-spark"><path d="M32 40 l4 -12 4 12 12 4 -12 4 -4 12 -4 -12 -12 -4z" fill="#FF72B6"/></g>${[0, 1, 2].map((i) => `<rect x="${62 + i * 13}" y="${24 + i * 4}" width="11" height="20" rx="2" fill="#F5F1E8" opacity="${1 - i * 0.25}" class="bfa-out" style="--i:${i}"/>`).join("")}<text x="60" y="66" text-anchor="middle" font-size="6" font-family="monospace" fill="#F5F1E8">GENERATING…</text></svg>
+            <b>${esc(A.gen.k)}</b><p>${esc(A.gen.p)}</p></div>
+        </div>
+        <ol class="bfa-line">${A.line.map((x, i) => `<li class="bfa-s bfa-s--${x.who.toLowerCase()}" style="--i:${i}"><span class="mono">${esc(x.who)}</span><b>${esc(x.k)}</b></li>`).join("")}</ol>
+        <p class="bf-big">${esc(A.big)}</p>
+        <p class="mono bf-note">${esc(A.note)}</p>
+      </div>`;
+    }
+    return "";
+  }
+
+
   /* ---------- progress page ---------- */
   let confirmReset = false;
   function viewProgress() {
     const x = xpInfo();
     const done = LIVE.filter((s) => peek(s.id).plays > 0);
     const ach = allAchievements(), unl = ach.filter((a) => a.check());
-    const possible = LIVE.reduce((a, s) => a + maxScore(s) + (s.mission ? s.mission.decisions.length * s.mission.xpPerDecision : 0) + (s.agency ? s.agency.stations.length * s.agency.xpPerDecision : 0) + (s.field ? s.field.max : 0), 0);
+    const possible = LIVE.reduce((a, s) => a + maxScore(s) + (s.mission ? s.mission.decisions.length * s.mission.xpPerDecision : 0) + (s.agency ? s.agency.stations.length * s.agency.xpPerDecision : 0) + (s.field ? s.field.max : 0) + (s.factory ? s.factory.max : 0) + (s.arcade ? s.arcade.games.reduce((x, g) => x + g.max, 0) : 0) + (s.scroll ? s.scroll.levels.reduce((x, l) => x + l.max, 0) : 0), 0);
     const agencyRuns = LIVE.filter((s) => s.agency && ((peek(s.id).agency || {}).runs || []).length);
     const fieldRuns = LIVE.filter((s) => s.field && ((peek(s.id).field || {}).runs || []).length);
+    const factoryRuns = LIVE.filter((s) => s.factory && ((peek(s.id).factory || {}).runs || []).length);
+    const arcadeRuns = LIVE.filter((s) => s.arcade && ((peek(s.id).arcade || {}).runs || []).length);
+    const scrollRuns = LIVE.filter((s) => s.scroll && ((peek(s.id).scroll || {}).runs || []).length);
     const histories = LIVE.filter((s) => (peek(s.id).runs || []).length);
     const missionRuns = LIVE.filter((s) => s.mission && ((peek(s.id).mission || {}).runs || []).length);
     const ideas = LIVE.flatMap((s) => Object.entries(s.concepts || {}).map(([k, c]) => {
@@ -4537,6 +7081,24 @@
           <ol class="runs">${peek(s.id).field.runs.map((r) => `
             <li><span class="mono">${new Date(r.at).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}</span>
               <b>${esc(fRank(s, r.pct).name)}</b>${pixelBar(r.pct / 100, 6)}<span class="mono">${fmt(r.score)} / ${s.field.max} XP</span></li>`).join("")}
+          </ol>`).join("")}
+        ${factoryRuns.map((s) => `
+          <h2 class="sec-title sec-title--sm">Production log · ${esc(s.factory.name)}</h2>
+          <ol class="runs">${peek(s.id).factory.runs.map((r) => `
+            <li><span class="mono">${new Date(r.at).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}</span>
+              <b>${esc(cfRank(s, r.pct).name)}</b>${pixelBar(r.pct / 100, 6)}<span class="mono">${fmt(r.score)} / ${s.factory.max} XP</span></li>`).join("")}
+          </ol>`).join("")}
+        ${scrollRuns.map((s) => `
+          <h2 class="sec-title sec-title--sm">Feed log · ${esc(s.scroll.name)}</h2>
+          <ol class="runs">${peek(s.id).scroll.runs.map((r) => `
+            <li><span class="mono">${new Date(r.at).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}</span>
+              <b>${esc(s.scroll.name)}</b>${pixelBar(r.score / r.max, 6)}<span class="mono">${fmt(r.score)} / ${fmt(r.max)} XP</span></li>`).join("")}
+          </ol>`).join("")}
+        ${arcadeRuns.map((s) => `
+          <h2 class="sec-title sec-title--sm">Playbook log · ${esc(s.arcade.name)}</h2>
+          <ol class="runs">${peek(s.id).arcade.runs.map((r) => { const g = s.arcade.games.find((x) => x.id === r.gid) || { name: r.gid, max: r.max || 200 }; return `
+            <li><span class="mono">${new Date(r.at).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}</span>
+              <b>${esc(g.name)}</b>${pixelBar(r.score / (r.max || g.max), 6)}<span class="mono">${fmt(r.score)} / ${r.max || g.max} XP</span></li>`; }).join("")}
           </ol>`).join("")}
         ${histories.map((s) => `
           <h2 class="sec-title sec-title--sm">Run log · ${esc(s.game.name.toLowerCase().replace(/^./, (c) => c.toUpperCase()))}</h2>
@@ -4775,12 +7337,15 @@
     }
     if (a === "reset") { confirmReset = true; render(); return; }
     if (a === "reset-no") { confirmReset = false; render(); return; }
-    if (a === "reset-yes") { mem = { sessions: {} }; save(); confirmReset = false; G = null; M = null; A = null; F = null; render(); announce("Progress erased."); return; }
+    if (a === "reset-yes") { mem = { sessions: {} }; save(); confirmReset = false; G = null; M = null; A = null; F = null; K = null; Z = null; Q = null; render(); announce("Progress erased."); return; }
     if (a === "revisit") { pendingChapter = +t.dataset.ch; if (location.hash === "#" + r.s.id) render(); else location.hash = r.s.id; return; }
 
     if (a.startsWith("m-")) { if (M && r.view === "session") mAction(a, t, r.s); return; }
     if (a.startsWith("a-")) { if (A && r.view === "session" && r.s.agency) aAction(a, t, r.s); return; }
     if (a.startsWith("f-")) { if (F && r.view === "session" && r.s.field) fAction(a, t, r.s); return; }
+    if (a.startsWith("k-")) { if (K && r.view === "session" && r.s.factory) kAction(a, t, r.s); return; }
+    if (a.startsWith("z-")) { if (Z && r.view === "session" && r.s.arcade) zAction(a, t, r.s); return; }
+    if (a.startsWith("q-")) { if (Q && r.view === "session" && r.s.scroll) qAction(a, t, r.s); return; }
 
     /* game actions */
     if (!G || r.view !== "session") return;
@@ -4855,6 +7420,6 @@
   });
 
   /* test hook (no effect on the page) */
-  window.__unfold = { get G() { return G; }, get M() { return M; }, get A() { return A; }, get F() { return F; }, xpInfo, maxScore, Sig };
+  window.__unfold = { get G() { return G; }, get M() { return M; }, get A() { return A; }, get F() { return F; }, get K() { return K; }, get Z() { return Z; }, get Q() { return Q; }, xpInfo, maxScore, Sig };
   render();
 })();

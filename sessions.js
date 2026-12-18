@@ -2386,6 +2386,1281 @@ window.UNFOLD_SESSIONS = [
   },
 
   /* ------------------------------------------------------------------------
+     SESSION 04 · The Creative Factory (SCALE MODE)
+     Source: Vitaliy Nechaev's 30-slide deck "What we're seeing in 2026 and what
+     is coming in 2027" (Cape.io). Slides 3–11 are mostly pictures: UNFOLD says
+     what is on them and does not fill in the story told live. Career lines are
+     the speaker's perspective. Salary figures are shown as they appear on the
+     slide, not as current rules. Cape.io's +30% / −70% are Cape.io's figures.
+     PULSE AUDIO, its products, prices, markets, requests and all performance
+     numbers in THE CREATIVE FACTORY are fictional, made for the game.
+     ------------------------------------------------------------------------ */
+  {
+    id: "s04",
+    number: "04",
+    status: "live",
+    title: "The Creative Factory",
+    shortTitle: "The Creative Factory",
+    host: "Cape.io",
+    event: "ESSEC · Digital Platforms Test Drive",
+    dateLabel: "2026",
+    presenters: ["Vitaliy Nechaev, Head of ASEAN, Cape.io"],
+    topics: ["Career time machine", "Creative automation", "Feed-powered creative", "Creative versioning", "A/B testing"],
+    summary:
+      "A client approves one ad, and then the requests start: new markets, new formats, new prices, an offer, a sell-out. Rebuilding every version by hand doesn't scale. Building it once as a template, wired to data, does.",
+
+    landing: {
+      notesLabel: "key takeaways", playCta: "Open the factory →", showObjectives: true, objectivesLabel: "Learning objectives · after this session you can", tagline: "One idea. Endless possibilities.",
+      kicker: "The Creative Factory · Scale Mode",
+      cards: [
+        { k: "You're running", h: "A tiny creative studio", p: "A fictional audio brand, one approved ad, and a client whose inbox never sleeps." },
+        { k: "You'll build", h: "Your own ad, then a campaign", p: "Design a creative, turn it into a template, wire it to a data feed and watch it multiply across markets and formats." },
+        { k: "You'll walk away with", h: "How creative scales", p: "Fixed vs dynamic elements, feed-powered creative, versioning, and why a clean A/B test changes one thing at a time." }
+      ],
+      learn: { h: "Learn", p: "The session in order: the speaker's career time machine, then Cape.io and creative automation. A couple of small toys to poke at." },
+      play: { h: "Play Scale Mode", p: "THE CREATIVE FACTORY. Four stages, about 12 minutes. Make an ad, multiply it, make it better." },
+      cta: "Read it. Now go <em>make</em> it."
+    },
+
+    objectives: [
+      "Tell winning a customer apart from getting paid, using the session's $100,000 timeline.",
+      "Explain why one key visual hides a whole production process underneath.",
+      "Separate fixed brand elements from dynamic, data-driven ones.",
+      "Describe feed-powered creative and creative versioning.",
+      "Read a simple A/B test fairly: compare rates, and change one thing at a time."
+    ],
+
+    takeaways: [
+      "Great ideas need scale to succeed.",
+      "A key visual is the tip of the iceberg: planning, templates, personalisation, publishing and optimisation sit underneath.",
+      "Build once, scale endlessly: a template plus a data feed makes every version without rebuilding every ad.",
+      "Feeds keep creative current: when the price or the stock changes, the ad changes with it.",
+      "Winning the deal and receiving the cash can be months apart. In the session's example, a June 2027 first contact turns into $100,000 in June 2028.",
+      "The speaker's advice: go where competition is thin, and treat your network as the asset that follows you from job to job."
+    ],
+
+    chapters: [
+      {
+        label: "Part 1",
+        title: "The journey",
+        intro: "Before the platform, the person. Vitaliy Nechaev, Head of ASEAN at Cape.io, opened with his own path. Four threads run through it, and every one of them comes back later in the talk.",
+        blocks: [{ special: "cf-journey" }]
+      },
+      {
+        label: "Part 2",
+        title: "The time machine",
+        intro: "Then the talk looked ahead: what we're seeing in 2026, and what's coming in 2027. Set the dial to explore the speaker's perspectives, then fly forward through a $100,000 deal to see when the money actually lands.",
+        blocks: [{ special: "cf-tm" }]
+      },
+      {
+        label: "Part 3",
+        title: "Creative at scale",
+        intro: "The second half moved from career to craft. Cape.io's case: an idea only pays off when it can run everywhere, in every format and market, and keep getting better once it's live.",
+        blocks: [{ special: "cf-scale" }, { h: "Key terms", special: "glossary" }]
+      }
+    ],
+
+    learnArt: {
+      journey: {
+        gap: {
+          k: "Projection vs reality",
+          plan: "1.0 mln$", real: "11.5 mln$", x: "11.5×",
+          p: "Early in the bio, a projection of 1.0 million dollars sits next to a real number of 11.5 million. What was being measured wasn't spelled out, so take the simplest reading: reality came in at more than eleven times the plan.",
+          aside: "Sharing the frame: Microsoft, and Keith Ferrazzi's Never Eat Alone, a classic on building relationships. Hold that thought until the coffee meetings."
+        },
+        stops: [
+          { code: "MOVE", icon: "ladder", h: "5 years = 5 jobs = 5× salary", p: "Growth through moving: Microsoft, Xerox, and the dollar signs getting longer with each step ($$$$ → $$$$$).", next: "Returns as career advice in Part 2" },
+          { code: "BUILD", icon: "blocks", h: "Make real things", p: "A $20,000 workstation. A dengue vaccine. Very different kinds of work, all part of the same story.", next: "Returns as “start your own business?” in Part 2" },
+          { code: "DIG", icon: "berg", h: "AI · Memes · Data", p: "Pictured as an iceberg: AI and memes ride above the waterline, and data is the bigger part, out of sight underneath.", next: "Returns as Cape.io's iceberg in Part 3" },
+          { code: "CONNECT", icon: "cup", h: "How many coffees?", p: "The bio ends on questions, not answers: how many coffee meetings, how many dinners, how many flights. A network is built in person, one meeting at a time.", next: "Returns as “your network is the only asset” in Part 2" }
+        ],
+        count: {
+          k: "1 – 20 – 100 customers!",
+          steps: [1, 20, 100],
+          p: "Nobody starts at a hundred. The customer count in the bio grows one, then twenty, then a hundred, with names like Mediacorp, ZEISS and Happyland360 along the way.",
+          names: ["Mediacorp", "ZEISS", "Happyland360"]
+        },
+        asks: ["coffee meetings?", "dinners?", "flights?"],
+        threads: [
+          { code: "MOVE", to: "Part 2 · 5 jobs, 5× salary" },
+          { code: "BUILD", to: "Part 2 · your own business" },
+          { code: "CONNECT", to: "Part 2 · your network" },
+          { code: "DIG", to: "Part 3 · the iceberg" }
+        ]
+      },
+
+      tm: {
+        talk: "What we're seeing in 2026 and what is coming in 2027",
+        channels: [
+          { id: "10y", key: "10Y", read: "10 YRS", tag: "Speaker's perspective", h: "New market rules every 10 years", p: "Roughly once a decade, the rules of the market get rewritten. The playbook you learn now is a starting kit, not a manual for life.", link: "Part 1 · MOVE", ask: "Which rules in your field already look like they're changing?" },
+          { id: "5x5", key: "5×5", read: "5·5·5×", tag: "Speaker's perspective", h: "5 years = 5 jobs = 5× salary", p: "The speaker's own formula for the early years: move between roles and let each move lift your pay. It's the path from the bio, Microsoft to Xerox and beyond, turned into advice. A personal formula, not a guarantee.", link: "Part 1 · MOVE", ask: "What would you want each next role to add to your toolkit?" },
+          { id: "asia", key: "ASIA", read: "ASIA", tag: "Speaker's perspective", h: "When you are young, you need to be in Asia", p: "Made twice, for emphasis. The message is about timing: the region matters most when you're early in your career.", link: "Part 2 · where competition is thin", ask: "Which markets around you are growing fastest right now?" },
+          { id: "thin", key: "THIN", read: "THIN", tag: "Speaker's perspective", h: "Go where competition is thin", p: "Not where the crowd already is. Choosing the field matters as much as playing well in it.", link: "Part 1 · 1 – 20 – 100 customers", ask: "Where is the crowd in your field, and where isn't it?" },
+          { id: "net", key: "NET", read: "NETWORK", tag: "Speaker's perspective", h: "Your network is the only asset", p: "It's the one thing that follows you from job to job. Titles, desks and email addresses stay behind; people come with you.", link: "Part 1 · CONNECT: coffees, dinners, flights", ask: "Who have you met this term that you'll still know in five years?" },
+          { id: "biz", key: "$100K", read: "JUN 2027", tag: "The session's example", h: "What if I start my own business?", p: "Fly the deal forward and watch the bank balance.", link: "Part 1 · BUILD", ask: "If your first big customer paid in a year, how would you cover the months before?" },
+          { id: "sg", key: "SG", read: "SGD 7,010", tag: "Figures as presented", h: "What's your chance to stay in Singapore?", p: "The headline in the session: 7,010 – 11,014 SGD per month, read from a salary table for Professional Services. Pick an age to read the table.", link: "Part 2 · be in Asia", ask: "What would you need to know before planning a career around these numbers?" }
+        ],
+        trip: {
+          lessons: [
+            { n: "12", u: "months", t: "from first contact to cash" },
+            { n: "5", u: "months", t: "from the PO to cash" },
+            { n: "3", u: "months", t: "from the invoice to cash" }
+          ],
+          moral: "A PO is a promise to buy. An invoice is a request to be paid. Only the payment is money you can spend. Winning the business and getting paid are two different finish lines."
+        },
+        sg: {
+          sector: "Professional Services",
+          rows: [
+            { age: "≤23", p10: "6,500", p20: "9,693" },
+            { age: "24", p10: "6,755", p20: "10,353" },
+            { age: "25", p10: "7,010", p20: "11,014" },
+            { age: "26", p10: "7,264", p20: "11,674" }
+          ],
+          context: "The table's columns, the salary for 10 points (65th percentile of local PMETs) and for 20 points (90th percentile), match the C1 salary criterion in COMPASS, the points framework Singapore uses for Employment Pass applications. Salary is one criterion among several, the benchmarks vary by sector and age, and they're revised every year.",
+          warn: "These are the figures as presented in the session, not current official requirements. Check Singapore's Ministry of Manpower (mom.gov.sg) before relying on any of them."
+        },
+        legend: [
+          { tag: "Speaker's perspective", t: "One person's lessons from his own career. Worth weighing, not rules." },
+          { tag: "The session's example", t: "A worked example used in the talk, with illustrative dates." },
+          { tag: "Figures as presented", t: "Numbers shown in the session, with the context you need to read them." }
+        ]
+      },
+
+      scale: {
+        big: ["Great ideas", "need scale", "to succeed."], bigBy: "Cape.io's opening line",
+        bridge: "Part 1 left data under the waterline. Part 3 opens on another iceberg.",
+        berg: {
+          tip: "Key visual",
+          tipNote: "The one ad everyone sees",
+          layers: [
+            { h: "Plan your campaign", d: "One unified marketing platform." },
+            { h: "Create interactive templates", d: "Using Cape's Creative Command Centre." },
+            { h: "Hyper-personalise your offer", d: "Geo-target, show changes of pricing, available seats and more." },
+            { h: "Publish all campaigns from Cape", d: "Meta, TikTok, Google, Twitter X and others." },
+            { h: "Monitor and improve key metrics", d: "A/B testing; impressions, clicks, CTR and engagement." }
+          ]
+        },
+        stats: [
+          { n: "−70%", h: "manual work in ad production, through automation", p: "Fewer repetitive production steps, so teams move faster, make more variations and spend their time on creative quality instead of execution." },
+          { n: "+30%", h: "improvement in ad performance, through stronger creative focus", p: "When teams spend more time on strategy, design and messaging, creative quality improves, which leads to more relevant ads and clearer execution." }
+        ],
+        statsNote: "Cape.io's figures, as presented in the session. Not independently verified, and not a guaranteed result.",
+        studio: {
+          h: "Build once, scale endlessly",
+          p: "Cape.io pitches its creative studio as a one-stop shop for scaling every creative format: one master, adapted on-brand for every channel.",
+          points: ["Create for every channel", "Turn data into dynamic creative with feeds", "Adapt and optimise at scale", "Native support for design tools"],
+          formats: [{ f: "square", t: "Feed 1:1" }, { f: "story", t: "Story 9:16" }, { f: "wide", t: "Display 1.91:1" }]
+        },
+        feed: {
+          h: "Ads that update themselves",
+          p: "Live data in, current ads out. Follow one product through a campaign and watch the ad react on its own.",
+          rules: ["Connect live data across products, inventory, pricing and locations", "Keep creative current as the data changes", "Scale variations across products, markets, formats and campaigns", "Stay in control of what changes, and stay on-brand"]
+        },
+        versions: {
+          h: "Creative versioning",
+          p: "Four ways one creative becomes many. Each version below changes one thing and keeps the rest.",
+          items: [
+            { k: "Tailor your offers", d: "Deadlines, sublines, legal lines and dates that drive urgency.", cfg: { product: "max", bg: "pink" }, feed: { sg: { offer: "weekend" } }, view: "sg", hi: "offer" },
+            { k: "Refresh product details", d: "Product names, live pricing and imagery that match the inventory.", cfg: { product: "buds", bg: "pink" }, view: "sg", hi: "product" },
+            { k: "Adapt brand themes", d: "Background colours, logos and themes for seasons or sub-brands.", cfg: { product: "max", bg: "cobalt" }, view: "sg", hi: "x" },
+            { k: "Localise for any market", d: "Languages, local promotions and store details, so global feels local.", cfg: { product: "max", bg: "pink" }, view: "jp", hi: "cta" }
+          ],
+          note: "Shown with UNFOLD's fictional PULSE AUDIO ads, the same ones you build in Scale Mode."
+        },
+        loop: {
+          h: "Publish, then keep improving",
+          steps: [
+            { k: "Publish", d: "From one place to Meta, TikTok, Google, Twitter X and more." },
+            { k: "Monitor", d: "Impressions, clicks, CTR, engagement." },
+            { k: "Test", d: "A/B test versions against each other." },
+            { k: "Improve", d: "Update the template; every version follows." }
+          ]
+        },
+        brands: { k: "Trusted by the leaders", note: "Brands Cape.io lists as customers", list: ["Ubisoft", "KLM", "Philips", "Vodafone", "ING", "Electronic Arts", "L'Oréal", "Unilever", "Just Eat", "Bayer", "Airbnb"] },
+        move: {
+          k: "Your move",
+          h: "Drop me your GTM vision",
+          p: "The talk closed with an open invitation to the room: put your go-to-market vision for ASEAN on a single slide. A Cape.io Internship 2027 was mentioned in the same breath.",
+          live: "The Cape.io platform demo and the partner session with Chimera Creatives happened live and aren't covered here."
+        }
+      }
+    },
+
+    glossary: [
+      { term: "Key visual", def: "The lead image of a campaign. In Cape.io's iceberg, it's the tip: the part everyone sees." },
+      { term: "Creative automation", def: "Producing ad variations from templates and data instead of rebuilding each one by hand." },
+      { term: "Template", def: "A master creative with locked brand elements and slots that can change." },
+      { term: "Dynamic creative", def: "Creative whose content (price, offer, product, location) is filled from data." },
+      { term: "Data feed", def: "A table of live values (products, inventory, pricing, locations) that dynamic creative reads from." },
+      { term: "Creative versioning", def: "Making versions of one creative for different offers, products, themes and markets." },
+      { term: "A/B test", def: "Showing two versions to comparable audiences to learn which works better. Cleanest when only one thing differs." },
+      { term: "CTR", def: "Click-through rate: clicks divided by impressions." },
+      { term: "PO", def: "Purchase order: the customer's commitment to buy. Not the same as being paid." },
+      { term: "Simulated, not real data", note: true, def: "PULSE AUDIO, its products, prices, markets, client requests and every performance number in THE CREATIVE FACTORY are fictional, made for learning. They are not Cape.io's data or any brand's." }
+    ],
+    theme: { motif: "factory", primary: "pink", secondary: "cobalt", label: "Creative factory" },
+    cover: { lines: ["The Creative", "Factory"], sub: "One idea. Endless possibilities." },
+
+    concepts: {
+      journey: { name: "The speaker's journey", chapter: 0 },
+      career: { name: "The time machine", chapter: 1 },
+      cash: { name: "Winning a deal vs getting paid", chapter: 1 },
+      scale: { name: "Creative at scale", chapter: 2 },
+      feed: { name: "Feed-powered creative", chapter: 2 },
+      versioning: { name: "Creative versioning", chapter: 2 },
+      testing: { name: "Monitoring and A/B testing", chapter: 2 }
+    },
+
+    achievements: [
+      { id: "s04-future-ready", name: "Future Ready", desc: "Complete the time-machine prologue.", rule: { type: "factoryFlag", flag: "future" } },
+      { id: "s04-template-architect", name: "Template Architect", desc: "Lock in your master creative.", rule: { type: "factoryFlag", flag: "template" } },
+      { id: "s04-feed-freak", name: "Feed Freak", desc: "Handle three client requests by changing data, not design.", rule: { type: "factoryFlag", flag: "feed" } },
+      { id: "s04-ctrl-multiply", name: "Ctrl + Multiply", desc: "Run the factory and generate your campaign variations.", rule: { type: "factoryFlag", flag: "multiply" } },
+      { id: "s04-factory-unlocked", name: "Factory Unlocked", desc: "Finish THE CREATIVE FACTORY.", rule: { type: "factoryPlays", min: 1 } },
+      { id: "s04-drilled", name: "Quality Control", desc: "Finish the Session 04 concept drill once.", rule: { type: "plays", min: 1 } },
+      { id: "s04-sharp", name: "Pixel Perfect", desc: "Reach 80% accuracy in a Session 04 drill run.", rule: { type: "pct", min: 80 } },
+      { id: "s04-glossary", name: "Spec Sheet", desc: "Open every Session 04 term card in the Learn tab.", rule: { type: "terms" } }
+    ],
+
+    mode: "SCALE MODE",
+
+    factory: {
+      v: 1,
+      name: "THE CREATIVE FACTORY",
+      role: "Studio lead",
+      tagline: "The client loved your ad. Now they want it everywhere. Four stages, about 12 minutes.",
+      simNote: "PULSE AUDIO is a fictional brand. Its products, prices, markets, client requests and every performance number here are made up for learning. The career scenarios are framed around the speaker's slides; the factory is a simulation of the ideas Cape.io presented, not Cape.io's software.",
+      max: 1000,
+      brand: "PULSE AUDIO",
+      ranks: [
+        { min: 90, name: "Factory Boss", line: "One idea in, a whole campaign out, and every call backed by a fair test." },
+        { min: 70, name: "Studio Lead", line: "The factory runs. A couple of calls needed a second look." },
+        { min: 50, name: "Production Pro", line: "You scaled it. Sharpen the data and testing calls next time." },
+        { min: 0, name: "Junior Producer", line: "The campaign shipped. Run it again and the method clicks fast." }
+      ],
+      stages: [
+        { id: "future", code: "01", name: "Back to the Future", machine: "Time machine", pts: 150, intro: "Before the studio: a quick trip through the speaker's time machine. Two calls, and one timeline about money." },
+        { id: "make", code: "02", name: "Make It", machine: "Creative studio", pts: 250, intro: "The client wants an ad for PULSE AUDIO. Pick a product, a colour, a headline, a layout and a button. There's no wrong answer here: it's your ad." },
+        { id: "multiply", code: "03", name: "Multiply It", machine: "Template press", pts: 350, intro: "Your ad is approved. Then the inbox fills up. Decide what's fixed and what's data, then handle every request without redrawing a thing." },
+        { id: "better", code: "04", name: "Make It Better", machine: "Test lab", pts: 250, intro: "The campaign is live. Read the numbers fairly, run a clean test, and roll out what you learn." }
+      ],
+
+      scenarios: [
+        {
+          id: "crowd", pts: 40,
+          q: "Two offers land the same week (a made-up scenario). On the slides, which one would the speaker point you to?",
+          options: [
+            { id: "a", t: "A packed market where everyone is already doing what you do", why: "The slide says the opposite: \"Go where competition is thin, not where the crowd already is.\"" },
+            { id: "b", t: "A market where few people do it yet", ok: true, why: "That's the slide: go where competition is thin, not where the crowd already is." },
+            { id: "c", t: "Whichever has the nicer office", why: "Nice, but not on the slides. The speaker's line was about competition: go where it's thin." }
+          ]
+        },
+        {
+          id: "network", pts: 40,
+          q: "You're switching jobs. According to the speaker, what's the only asset that comes with you?",
+          options: [
+            { id: "a", t: "Your job title", why: "Titles stay with the company. The slide says your network is the only asset that follows you." },
+            { id: "b", t: "Your network", ok: true, why: "\"Your network is the only asset that follows you from job to job.\" Hence all those coffee meetings, dinners and flights." },
+            { id: "c", t: "Your work laptop", why: "Please give the laptop back. The slide's answer was your network." }
+          ]
+        }
+      ],
+      timeline: {
+        pts: 30, qpts: 40,
+        steps: [
+          { when: "JUN 2027", what: "First contact", cash: 0, note: "A promising conversation. Nothing signed, nothing paid." },
+          { when: "JAN 2028", what: "PO ($100,000)", cash: 0, note: "The customer commits. You've won the business, and the bank balance hasn't moved." },
+          { when: "MAR 2028", what: "Invoice", cash: 0, note: "You bill them. Still waiting." },
+          { when: "JUN 2028", what: "+100,000$", cash: 100000, note: "Cash arrives, a year after the first hello." }
+        ],
+        q: "The PO lands in January 2028. When, on the slide's timeline, can you actually spend the $100,000?",
+        options: [
+          { id: "jan", t: "January 2028, when the PO is signed", why: "A PO is a promise to pay, not a payment. The money arrives in June." },
+          { id: "mar", t: "March 2028, when you send the invoice", why: "An invoice is a request for money. The payment lands in June." },
+          { id: "jun", t: "June 2028, when the payment arrives", ok: true, why: "Five months after the PO, and twelve after first contact. Securing a customer and getting paid are different moments." }
+        ]
+      },
+
+      products: [
+        { id: "max", name: "Pulse Max", kind: "Over-ear headphones", price: { sg: 299, my: 999, jp: 39800 } },
+        { id: "buds", name: "Pulse Buds", kind: "Wireless earbuds", price: { sg: 149, my: 499, jp: 19800 } },
+        { id: "boom", name: "Pulse Boom", kind: "Portable speaker", price: { sg: 199, my: 659, jp: 26800 } }
+      ],
+      backgrounds: [
+        { id: "pink", name: "Hot pink" }, { id: "cobalt", name: "Cobalt" }, { id: "mint", name: "Mint" },
+        { id: "ivory", name: "Warm ivory" }, { id: "charcoal", name: "Charcoal" }
+      ],
+      headlines: ["Hear everything.", "Turn it up.", "Sound, unboxed.", "Made for loud."],
+      headlineMax: 26,
+      layouts: [
+        { id: "hero", name: "Hero", note: "Product centre stage" },
+        { id: "split", name: "Split", note: "Words left, product right" },
+        { id: "poster", name: "Poster", note: "Giant type, product cut in" }
+      ],
+      ctas: ["Shop now", "Hear the difference", "Get yours", "Find a store"],
+      formats: [
+        { id: "square", name: "Feed 1:1", platform: "Instagram / Facebook feed" },
+        { id: "story", name: "Story 9:16", platform: "TikTok / Reels / Stories" },
+        { id: "wide", name: "Display 1.91:1", platform: "Display and link ads" }
+      ],
+      markets: [
+        { id: "sg", name: "Singapore", cur: "S$", line: "Free delivery islandwide", cta: null, stock: 120 },
+        { id: "my", name: "Malaysia", cur: "RM", line: "Penghantaran percuma", cta: "Beli sekarang", stock: 45 },
+        { id: "jp", name: "Japan", cur: "¥", line: "送料無料", cta: "今すぐ購入", stock: 80 }
+      ],
+      offers: [
+        { id: "none", name: "No offer", badge: "" },
+        { id: "weekend", name: "Weekend deal", badge: "WEEKEND DEAL" },
+        { id: "case", name: "Free case", badge: "FREE CASE" },
+        { id: "last", name: "Last chance", badge: "LAST CHANCE" }
+      ],
+      layers: [
+        { id: "logo", name: "PULSE logo", need: "lock", why: "The logo is brand. It shouldn't change because a spreadsheet cell did." },
+        { id: "bg", name: "Background theme" },
+        { id: "headline", name: "Headline" },
+        { id: "product", name: "Product image" },
+        { id: "price", name: "Price", need: "feed", why: "Prices change by market and by week. If it isn't fed, someone retypes it in every ad." },
+        { id: "offer", name: "Offer badge", need: "feed", why: "Offers come and go. Feed it, and the badge appears and disappears on its own." },
+        { id: "stock", name: "Availability", need: "feed", why: "Only the stock level knows when to stop promising a product. Feed it." },
+        { id: "market", name: "Market line", need: "feed", why: "Local delivery lines, currency and language belong to the market row in the feed." },
+        { id: "cta", name: "Button" }
+      ],
+      layerPts: 100,
+      requests: [
+        { id: "story", from: "Social team", text: "Can we get this as a 9:16 Story for TikTok and Reels?", how: "Switch the format to Story.", feed: false, pts: 40, done: "Same template, new layout. Nothing stretched: the elements re-flowed for a tall screen." },
+        { id: "price", from: "Pricing", text: "Price drop in Singapore: take S$50 off from today.", how: "Edit the Singapore price in the feed.", feed: true, pts: 40, done: "One cell changed, and the price updated everywhere that reads it." },
+        { id: "offer", from: "Promotions", text: "Weekend deal in Singapore. Add the badge, please!", how: "Set the Singapore offer to Weekend deal.", feed: true, pts: 40, done: "The badge appeared without anyone opening a design file." },
+        { id: "market", from: "Japan team", text: "We launch in Japan next week. Show us the Japan version?", how: "Preview the Japan row.", feed: true, pts: 40, done: "Yen, a Japanese button and a local delivery line, from the same template." },
+        { id: "stock", from: "Warehouse", text: "Malaysia just sold out. Stop promising stock we don't have.", how: "Set Malaysian stock to 0.", feed: true, pts: 40, done: "The Malaysia ad went on hold by itself, just like the slide's day-12 example." }
+      ],
+      multiplyPts: 50,
+      tests: {
+        d1: {
+          pts: 80,
+          q: "Variant B got 360 more clicks than your master. Which one did better per person who saw it?",
+          a: { imp: 40000, clicks: 600, eng: 2.4 },
+          b: { imp: 80000, clicks: 960, eng: 2.1 },
+          options: [
+            { id: "a", t: "Your master (A): 1.50% CTR", ok: true, why: "B was shown to twice as many people. Per impression, A earned more clicks: 1.50% vs 1.20%." },
+            { id: "b", t: "Variant B: it got more clicks", why: "More clicks, but from twice the impressions. CTR (clicks ÷ impressions) is the fair comparison: A 1.50%, B 1.20%." },
+            { id: "c", t: "They're the same", why: "Not quite. Divide clicks by impressions: A 1.50%, B 1.20%." }
+          ]
+        },
+        d2: {
+          pts: 60, runPts: 30,
+          q: "B changed the headline and the button at the same time. Even if it had won, what would you have learnt?",
+          options: [
+            { id: "a", t: "Not which change made the difference. Next test: change one thing.", ok: true, why: "Exactly. Isolate one variable, and the result tells you something you can use." },
+            { id: "b", t: "That both changes work", why: "You can't tell. One change might have helped and the other hurt. Change one thing at a time." },
+            { id: "c", t: "That B's colour is better", why: "B didn't change the colour. And one test never proves a colour is better in general." }
+          ],
+          vars: [
+            { id: "headline", name: "Headline only" },
+            { id: "cta", name: "Button only" },
+            { id: "bg", name: "Background only" }
+          ]
+        },
+        d3: {
+          pts: 80,
+          q: "Your clean test has a result. What now?",
+          options: [
+            { id: "a", t: "Update the template once, so every market and format picks it up, and keep monitoring", ok: true, why: "Build once, scale endlessly: one change to the template updates every version. And testing doesn't stop at one result." },
+            { id: "b", t: "Rebuild all nine ads by hand with the change", why: "That's the manual work the template exists to remove. Change the template once." },
+            { id: "c", t: "Declare it the best ad forever and stop testing", why: "One simulated test on one audience isn't forever. Keep monitoring and testing." }
+          ]
+        }
+      },
+      recap: [
+        { title: "Cash isn't the deal", text: "First contact June 2027, PO January 2028, payment June 2028." },
+        { title: "Build once", text: "Lock the brand, feed the data, and every version follows." },
+        { title: "Scale without stretching", text: "Formats re-flow the layout; markets change currency, language and lines." },
+        { title: "Test fairly", text: "Compare CTR, not raw clicks, and change one thing at a time." }
+      ]
+    },
+
+    game: {
+      name: "CONCEPT DRILL",
+      tagline: "Eight quick challenges in two rounds. The second round is worth more.",
+      bonus: 0.25,
+      titles: [
+        { min: 95, name: "Factory Boss" },
+        { min: 80, name: "Studio Lead" },
+        { min: 60, name: "Production Pro" },
+        { min: 40, name: "Junior Producer" },
+        { min: 0, name: "Still unboxing" }
+      ],
+      stages: [
+        {
+          id: "warmup", label: "Round 01", title: "Time machine", brief: "The career half of the talk.", points: 60,
+          challenges: [
+            {
+              type: "order", concept: "cash",
+              prompt: "The slide's business timeline, in order.",
+              items: ["First contact (Jun 2027)", "PO for $100,000 (Jan 2028)", "Invoice (Mar 2028)", "+$100,000 received (Jun 2028)"],
+              hint: "The money comes last.",
+              explain: "First contact in June 2027, a $100,000 PO in January 2028, the invoice in March 2028, and payment in June 2028: a year from hello to cash.",
+              source: "What if I start my own business?"
+            },
+            {
+              type: "mcq", concept: "career",
+              prompt: "\"Go where competition is thin…\" How does the slide finish?",
+              options: [
+                { id: "a", text: "…and stay there for ten years" },
+                { id: "b", text: "…not where the crowd already is" },
+                { id: "c", text: "…and the salary will follow" },
+                { id: "d", text: "…unless you're in Singapore" }
+              ],
+              answer: "b", hint: "Think crowds.",
+              explain: "\"Go where competition is thin, not where the crowd already is.\"",
+              source: "Time machine"
+            },
+            {
+              type: "mcq", concept: "career",
+              prompt: "According to the speaker, what's the only asset that follows you from job to job?",
+              options: [
+                { id: "a", text: "Your salary" },
+                { id: "b", text: "Your title" },
+                { id: "c", text: "Your network" },
+                { id: "d", text: "Your degree" }
+              ],
+              answer: "c", hint: "Coffee meetings, dinners, flights.",
+              explain: "\"Your network is the only asset that follows you from job to job.\"",
+              source: "Time machine"
+            },
+            {
+              type: "spot", concept: "career",
+              prompt: "Notes on the time machine. Which one is wrong?",
+              statements: [
+                "The speaker said market rules change roughly every 10 years.",
+                "The speaker's formula: 5 years = 5 jobs = 5x times salary.",
+                "The slide on staying in Singapore shows 7,010 SGD – 11,014 SGD per month.",
+                "The speaker said that when you are young, you need to be in Europe."
+              ],
+              wrong: 3, hint: "Check the skyline slides.",
+              explain: "The slide says: \"When you are young, you need to be in Asia.\"",
+              source: "Time machine"
+            }
+          ]
+        },
+        {
+          id: "factory", label: "Round 02", title: "Creative at scale", brief: "The Cape.io half.", points: 90,
+          challenges: [
+            {
+              type: "mcq", concept: "feed",
+              prompt: "On the slide's feed-powered example, what happens on day 12 when stock reaches its bottom boundary?",
+              options: [
+                { id: "a", text: "The price doubles" },
+                { id: "b", text: "The ad is put on hold until stock is refilled" },
+                { id: "c", text: "A new campaign is created automatically" },
+                { id: "d", text: "Nothing: ads don't read stock" }
+              ],
+              answer: "b", hint: "Day 4 changed the price. Day 12 is about stock.",
+              explain: "Day 1: the campaign is generated and published. Day 4: a price update replaces the old ad (€149 to €119). Day 12: stock hits the boundary, so the ad is on hold until stock is refilled.",
+              source: "Feed-powered creative"
+            },
+            {
+              type: "match", concept: "versioning",
+              prompt: "Match each creative-versioning job to what it changes.",
+              categories: ["Tailor your offers", "Refresh product details", "Adapt brand themes", "Localise for any market"],
+              items: [
+                { text: "Deadlines, sublines, legal disclaimers", answer: "Tailor your offers" },
+                { text: "Product names, live pricing, imagery", answer: "Refresh product details" },
+                { text: "Background colours, logos, visual themes", answer: "Adapt brand themes" },
+                { text: "Languages, local promotions, store details", answer: "Localise for any market" }
+              ],
+              hint: "Each one has a clue in its name.",
+              explain: "Offers: deadlines, sublines, disclaimers, dates. Product details: names, pricing, imagery. Brand themes: colours, logos, themes. Localisation: languages, local promotions, store details.",
+              source: "Creative versioning"
+            },
+            {
+              type: "spot", concept: "scale",
+              prompt: "Notes on Cape.io's figures. Which one is wrong?",
+              statements: [
+                "Cape.io presented −70% manual work in ad production through automation.",
+                "Cape.io presented +30% improvement in ad performance through stronger creative focus.",
+                "The figures are Cape.io's, from the presentation.",
+                "The slides say automation guarantees +70% ad performance for every brand."
+              ],
+              wrong: 3, hint: "Which number goes with which claim, and is anything guaranteed?",
+              explain: "−70% is manual work; +30% is ad performance. They're Cape.io's presented figures, not guarantees.",
+              source: "Reduce manual production"
+            },
+            {
+              type: "mcq", concept: "testing",
+              prompt: "Ad A: 600 clicks from 40,000 impressions. Ad B: 960 clicks from 80,000. Which has the higher CTR?",
+              options: [
+                { id: "a", text: "A, at 1.5%" },
+                { id: "b", text: "B, at 1.2%" },
+                { id: "c", text: "B, because it has more clicks" },
+                { id: "d", text: "They're equal" }
+              ],
+              answer: "a", hint: "Clicks ÷ impressions.",
+              explain: "A: 600 ÷ 40,000 = 1.5%. B: 960 ÷ 80,000 = 1.2%. More clicks isn't the same as a better rate. (Illustrative numbers.)",
+              source: "Monitor & improve key metrics"
+            }
+          ]
+        }
+      ]
+    }
+  },
+
+  /* ------------------------------------------------------------------------
+     SESSION 05 · The Algorithm Shift (SIGNAL MODE)
+     Limited original material was available for this guest session. The
+     topics are the session's; the explanations are UNFOLD's, built from
+     established marketing ideas and marked as supplementary where they go
+     beyond the topics. Every brand, person and number in the games is
+     fictional and illustrative.
+     ------------------------------------------------------------------------ */
+  {
+    id: "s05",
+    number: "05",
+    status: "live",
+    title: "The Algorithm Shift",
+    shortTitle: "The Algorithm Shift",
+    host: "M+C Saatchi",
+    event: "ESSEC · Digital Platforms Test Drive",
+    dateLabel: "2026",
+    presenters: ["Shiva Grover, M+C Saatchi", "Melissa Yik, M+C Saatchi"],
+    topics: ["Fragmented search", "SEO to GEO", "Ads in AI answers", "Human vs AI creativity", "Creative-led targeting"],
+    summary:
+      "Discovery is scattered across feeds, forums and chatbots. Answers are written by machines, ads sit inside them, and delivery is automated. The algorithms changed the rules. The people on the other side of the screen didn't.",
+
+    landing: {
+      tagline: "New rules. Same humans.",
+      kicker: "The Algorithm Shift · Signal Mode",
+      notesLabel: "key takeaways", playCta: "Boot the playbook →", showObjectives: true, objectivesLabel: "Learning objectives · after this session you can",
+      cards: [
+        { k: "The session", h: "A landscape on the move", p: "M+C Saatchi's Shiva Grover and Melissa Yik on how discovery, ads, creative and targeting are changing." },
+        { k: "Learn mode", h: "Five shifts, five visuals", p: "Short notes, one picture each. The topics are the session's; the explainers are UNFOLD's and marked as such." },
+        { k: "Play mode", h: "Five games, one playbook", p: "Plot search journeys, get a brand discovered, catch hidden ads, run a creative studio and launch a feed campaign." }
+      ],
+      learn: { h: "Learn", p: "Five shifts in the marketing landscape, each with its own interactive visual. About ten minutes." },
+      play: { h: "Play Signal Mode", p: "THE PLAYBOOK. Five mini-games in any order. Finish all five to become an Algorithm Adapter." },
+      cta: "New rules. Now go <em>play</em> them."
+    },
+
+    objectives: [
+      "Match discovery platforms to what a consumer is trying to do, not to habit.",
+      "Explain the difference between ranking in search results (SEO) and being represented in AI answers (GEO).",
+      "Tell sponsored placements from organic recommendations, and judge an ad's relevance and disclosure.",
+      "Decide which creative tasks should be human-led, AI-assisted or hybrid, and why.",
+      "Explain why, with broad automated targeting, distinct creative does much of the targeting work."
+    ],
+
+    takeaways: [
+      "Search is fragmented: people inspire, research, check and buy on different platforms, depending on the task.",
+      "SEO earns a place in the results. GEO is about how your brand is described in AI answers. You need both.",
+      "Clear information, credible sources, genuine community talk and a consistent story help in both places. Nothing guarantees a mention.",
+      "Ads in AI environments work when they're relevant to the need and clearly labelled. Hidden ads cost trust.",
+      "AI is fast at production and variation; people bring culture, judgement and taste. Hybrid usually beats either alone.",
+      "When the machine picks the audience, the creative picks the people: different messages find different needs."
+    ],
+
+    chapters: [
+      { label: "Shift 01", title: "Search went everywhere", intro: "Nobody searches in one place anymore. People hop between platforms depending on what they need right now.", blocks: [{ special: "al-discovery" }] },
+      { label: "Shift 02", title: "From SEO to GEO", intro: "Ranking on a results page is one game. Being named in an AI-written answer is another.", blocks: [{ special: "al-geo" }] },
+      { label: "Shift 03", title: "Ads move into the answer", intro: "When people ask an assistant for help, the commercial message can appear right next to the need.", blocks: [{ special: "al-ads" }] },
+      { label: "Shift 04", title: "Who made this?", intro: "AI made content cheap. It didn't make it good. The interesting work happens in between.", blocks: [{ special: "al-create" }] },
+      { label: "Shift 05", title: "Creative is the new targeting", intro: "Platforms automate who sees an ad. That puts the message itself in charge of finding the right people.", blocks: [{ special: "al-target" }, { h: "Key terms", special: "glossary" }] }
+    ],
+
+    learnArt: {
+      source: "Limited original material was available from this session. The five topics are the ones the speakers covered; the explanations, examples and visuals are UNFOLD's own, built on established marketing ideas. Anything beyond the topic itself is tagged Supplementary.",
+      discovery: {
+        needs: [
+          { id: "inspire", k: "Inspire me", p: "I don't know what I want yet." },
+          { id: "compare", k: "Help me compare", p: "I have options. Which one?" },
+          { id: "real", k: "Is it actually good?", p: "I want real experiences, not ads." },
+          { id: "tell", k: "Just tell me", p: "Give me a short, direct answer." },
+          { id: "buy", k: "I'm buying", p: "Price, delivery, done." }
+        ],
+        platforms: [
+          { id: "google", name: "Google", kind: "Search engine", fit: ["compare", "buy", "tell"] },
+          { id: "tiktok", name: "TikTok", kind: "Short video", fit: ["inspire", "real"] },
+          { id: "reddit", name: "Reddit", kind: "Communities", fit: ["real", "compare"] },
+          { id: "ai", name: "AI assistant", kind: "Conversational answers", fit: ["tell", "compare", "inspire"] }
+        ],
+        note: "Illustrative. Real behaviour varies by person, category and market, and one platform can serve several needs.",
+        insight: "Choose channels by intent: what is the person trying to get done at that moment?",
+        sup: "Supplementary: the idea of matching channels to the customer's stage and intent comes from established consumer-journey thinking."
+      },
+      geo: {
+        query: "best shampoo bar for curly hair",
+        defs: [
+          { k: "SEO", h: "Search Engine Optimisation", p: "Improving how a site ranks and appears in search results, so people click through to it." },
+          { k: "GEO", h: "Generative Engine Optimisation", p: "Improving how a brand is understood, described and cited when AI tools generate an answer." }
+        ],
+        signals: [
+          { k: "Clear brand information", p: "What it is, who it's for, what it costs, stated plainly." },
+          { k: "Credible sources", p: "Independent reviews and coverage that others trust." },
+          { k: "Genuine community talk", p: "Real people discussing it, good and bad." },
+          { k: "Consistency", p: "The same story on the site, stores, profiles and press." }
+        ],
+        note: "GEO complements SEO rather than replacing it: AI answers often draw on the same well-structured, credible pages that rank well. No tactic guarantees that an AI will recommend a brand.",
+        sup: "Supplementary: the interfaces and outcomes shown are illustrative, not a model of any real search or AI ranking system."
+      },
+      ads: {
+        q: "I'm hosting six friends on Saturday. Easy dinner ideas that won't wreck my budget?",
+        parts: [
+          { kind: "organic", tag: "Organic recommendation", t: "A big pot of curry or pasta bake feeds six for very little, and you can make it ahead." },
+          { kind: "sponsored", tag: "Sponsored · placed near the need", t: "Sponsored · FreshCart: dinner-party bundles for 6, delivered Saturday." },
+          { kind: "organic", tag: "Organic recommendation", t: "Ask everyone to bring a side: it's cheaper and more fun." },
+          { kind: "hidden", tag: "Poorly disclosed", t: "Many hosts swear by GlowGrill's party pack (use code HOST10)." }
+        ],
+        principles: [
+          { k: "Relevance", p: "Does the ad help with the need that was just expressed?" },
+          { k: "Transparency", p: "Can people tell, instantly, what's paid and what isn't?" },
+          { k: "Trust", p: "Would the answer still feel trustworthy with the ad in it?" },
+          { k: "Incrementality", p: "Did the ad cause a sale that wouldn't have happened anyway?" }
+        ],
+        sup: "Supplementary: the conversation, brands and labels are invented to show the idea. Disclosure rules differ by platform and market."
+      },
+      create: {
+        big: ["Cheap to make", "≠", "worth watching."],
+        tasks: [
+          { t: "Resizing for 20 placements", pos: 90 },
+          { t: "Copy variations", pos: 72 },
+          { t: "Visual options", pos: 66 },
+          { t: "Concept development", pos: 45 },
+          { t: "Final quality control", pos: 28 },
+          { t: "Cultural insight", pos: 12 }
+        ],
+        ai: ["Speed", "Volume", "Variation", "Cheap experiments"],
+        human: ["Cultural understanding", "Lived experience", "Creative judgement", "Audience connection"],
+        hybrid: "Hybrid: AI widens the options, people choose, shape and check. The question isn't human or AI, it's which part of the job.",
+        sup: "Supplementary: where each task sits is UNFOLD's illustration, not a rule. It shifts with the brand, the risk and the tools."
+      },
+      target: {
+        product: "PUFF Mini · a clip-on neck fan (fictional)",
+        ads: [
+          { id: "humour", k: "Humour", line: "Me arriving at the meeting like I didn't just walk 400m outdoors.", need: "Wants to be entertained", c: "pink" },
+          { id: "demo", k: "Demonstration", line: "12 hours of battery. Quieter than your aircon. Watch.", need: "Wants proof it works", c: "cobalt" },
+          { id: "relatable", k: "Relatable moment", line: "POV: the 8.15am train, and the person next to you has a fan.", need: "Wants to feel seen", c: "mint" },
+          { id: "story", k: "Storytelling", line: "She sells kueh outdoors every morning. We made her day 3° cooler.", need: "Wants meaning", c: "ivory" }
+        ],
+        advantage: "Meta Advantage+ is one example of automated advertising technology: it uses machine learning to automate parts of campaign set-up, such as who is shown an ad, where it appears and which creative versions run.",
+        roles: [
+          { k: "Then", p: "Pick the audience by hand: age, interests, location." },
+          { k: "Now", p: "Go broad, feed the system distinct creative, and let delivery find who responds." },
+          { k: "Still yours", p: "Strategy, the brief, the experiments, and judging what the numbers mean." }
+        ],
+        approaches: ["Humour", "Demonstration", "Relatable situations", "Storytelling", "Episodic series"],
+        sup: "Supplementary: PUFF Mini and the ads are invented. No performance claims are made about Advantage+ or any approach."
+      }
+    },
+
+    glossary: [
+      { term: "Fragmented search", def: "Discovery spread across search engines, social video, communities, marketplaces and AI assistants." },
+      { term: "Search intent", def: "What a person is trying to achieve with a search: inspiration, information, comparison or a purchase." },
+      { term: "SEO", def: "Search Engine Optimisation: improving how a site ranks and appears in search results." },
+      { term: "GEO", def: "Generative Engine Optimisation: improving how a brand is represented and cited in AI-generated answers." },
+      { term: "Organic recommendation", def: "A suggestion nobody paid for, based on the content and sources available." },
+      { term: "Sponsored placement", def: "A paid message shown in a result or answer, which should be clearly labelled." },
+      { term: "Contextual advertising", def: "Placing an ad next to content or a request that matches it, rather than by personal profile." },
+      { term: "Incrementality", def: "The extra result an ad caused, beyond what would have happened without it." },
+      { term: "Broad targeting", def: "Setting few audience limits and letting the platform's delivery system find likely responders." },
+      { term: "Advantage+", def: "Meta's suite of automated advertising tools, which use machine learning to automate parts of campaign set-up." },
+      { term: "Simulated, not real data", note: true, def: "Every brand, person, platform result and number in THE PLAYBOOK is fictional and illustrative. Nothing models a real search, AI or ad-delivery algorithm." }
+    ],
+    theme: { motif: "signal", primary: "cobalt", secondary: "mint", label: "Algorithm arcade" },
+    cover: { lines: ["The Algorithm", "Shift"], sub: "New rules. Same humans." },
+
+    concepts: {
+      discovery: { name: "Fragmented discovery", chapter: 0 },
+      geo: { name: "SEO and GEO", chapter: 1 },
+      aiads: { name: "Ads in AI environments", chapter: 2 },
+      creativity: { name: "Human, AI and hybrid creativity", chapter: 3 },
+      targeting: { name: "Creative-led targeting", chapter: 4 }
+    },
+
+    achievements: [
+      { id: "s05-route", name: "Route Planner", desc: "Finish SEARCH PARTY with no detours.", rule: { type: "arcadeFlag", flag: "route" } },
+      { id: "s05-found", name: "Found Fair & Square", desc: "Get the brand recommended in GET DISCOVERED without a single shady asset.", rule: { type: "arcadeFlag", flag: "found" } },
+      { id: "s05-detective", name: "Ad Detective", desc: "Tag every element in a SPOT THE SPONSORED case correctly.", rule: { type: "arcadeFlag", flag: "detective" } },
+      { id: "s05-hybrid", name: "Hybrid Brain", desc: "Ship a CREATIVE LAB campaign with every dial in the green.", rule: { type: "arcadeFlag", flag: "hybrid" } },
+      { id: "s05-feed", name: "Feed Whisperer", desc: "In FEED FRENZY, reach at least four audience needs with three distinct directions.", rule: { type: "arcadeFlag", flag: "feed" } },
+      { id: "s05-adapter", name: "Algorithm Adapter", desc: "Finish all five games in THE PLAYBOOK.", rule: { type: "arcadeFlag", flag: "adapter" } },
+      { id: "s05-drilled", name: "Signal Check", desc: "Finish the Session 05 concept drill.", rule: { type: "plays", min: 1 } },
+      { id: "s05-glossary", name: "Fluent in Algorithm", desc: "Open every Session 05 key term.", rule: { type: "terms" } }
+    ],
+    mode: "SIGNAL MODE",
+
+    arcade: {
+      v: 1,
+      name: "THE PLAYBOOK",
+      tagline: "Five games. One marketing playbook. New rules, same humans.",
+      simNote: "Every brand, person, platform result and number in these games is fictional and illustrative. Nothing here models a real search, AI or ad-delivery algorithm.",
+      final: { title: "Algorithm Adapter", line: "You read intent, earned visibility, spotted the ads, split the work and let the creative do the targeting." },
+      ranks: [
+        { min: 90, name: "Algorithm Adapter" },
+        { min: 70, name: "Signal Reader" },
+        { min: 45, name: "Feed Apprentice" },
+        { min: 0, name: "Freshly Booted" }
+      ],
+      games: [
+        { id: "g1", code: "01", name: "Search Party", concept: "Fragmented discovery", pitch: "Plot three shoppers' journeys across a map of platforms.", col: "mint", page: "Pick the platform for the task, not the habit.", max: 200 },
+        { id: "g2", code: "02", name: "Get Discovered", concept: "SEO and GEO", pitch: "Five moves to get an unknown brand found, ranked and recommended.", col: "cobalt", page: "Be clear, credible, discussed and consistent, then let both search and AI find you.", max: 200 },
+        { id: "g3", code: "03", name: "Spot the Sponsored", concept: "Ads in AI answers", pitch: "Scan two AI conversations and tag what's paid, what's not, and what's hiding.", col: "pink", page: "A good ad in an answer is relevant and clearly labelled. Hidden ads borrow trust they can't repay.", max: 200 },
+        { id: "g4", code: "04", name: "The Creative Lab", concept: "Human, AI and hybrid", pitch: "Split a festive campaign between people, AI and both, then ship it.", col: "ivory", page: "Let AI carry the volume; keep people on insight, judgement and the final check.", max: 200 },
+        { id: "g5", code: "05", name: "Feed Frenzy", concept: "Creative-led targeting", pitch: "Launch three ads into a broad, automated feed and see who each one finds.", col: "pink", page: "With broad targeting, distinct creative is how you reach distinct people. Then test.", max: 200 }
+      ],
+
+      /* GAME 01 · SEARCH PARTY */
+      search: {
+        stations: [
+          { id: "tiktok", name: "TikTok", kind: "Short video", x: 18, y: 26 },
+          { id: "ai", name: "AI assistant", kind: "Chat answers", x: 78, y: 20 },
+          { id: "google", name: "Google", kind: "Search", x: 50, y: 50 },
+          { id: "reddit", name: "Reddit", kind: "Communities", x: 84, y: 72 },
+          { id: "shop", name: "Online store", kind: "Checkout", x: 22, y: 78 }
+        ],
+        needs: {
+          inspire: { k: "Inspire me", fit: { tiktok: 3, google: 2, reddit: 2, ai: 2, shop: 1 },
+            why: { tiktok: "Short video is built for browsing ideas you didn't know to search for.", google: "Image results help, but you need to know what to type.", reddit: "Threads can spark ideas, though they're better at opinions than visuals.", ai: "Good for a fast brainstorm. You'll still want to see the looks.", shop: "A store shows what's in stock, not what's possible." } },
+          compare: { k: "Help me compare", fit: { google: 3, ai: 3, reddit: 2, tiktok: 2, shop: 2 },
+            why: { google: "Specs, prices and side-by-side pages are search's home turf.", ai: "Summarises differences fast. Worth checking what it's based on.", reddit: "Strong on opinions, patchy on specs.", tiktok: "Creator comparisons help, but they're selective.", shop: "Filters compare what one seller stocks." } },
+          real: { k: "Is it actually good?", fit: { reddit: 3, tiktok: 2, google: 2, ai: 2, shop: 2 },
+            why: { reddit: "Long threads of owners, complaints included.", tiktok: "Creator reviews feel real. Check whether they're paid.", google: "Review sites and ratings, of mixed reliability.", ai: "Can summarise what people say, but it's second-hand.", shop: "Verified-buyer reviews, on the seller's own page." } },
+          tell: { k: "Just tell me", fit: { ai: 3, google: 2, reddit: 2, tiktok: 2, shop: 1 },
+            why: { ai: "One question, one direct answer that fits your constraints.", google: "\"Best of\" lists work, though many are affiliate pages.", reddit: "Great if someone has asked the same thing before.", tiktok: "Picks are popular, not always personal.", shop: "The store recommends its own stock." } },
+          buy: { k: "I'm buying", fit: { shop: 3, google: 2, tiktok: 2, ai: 1, reddit: 1 },
+            why: { shop: "Price, delivery and returns in one place.", google: "Shopping results get you to a store in a tap.", tiktok: "In-app shopping suits quick, impulse buys.", ai: "It can point you to options, but checkout usually happens elsewhere.", reddit: "Threads point to shops but don't sell anything." } }
+        },
+        missions: [
+          { id: "m1", who: "Ana, 22", goal: "An outfit for a friend's beach wedding. Budget: S$120.", col: "pink", legs: [{ need: "inspire", say: "I have zero idea what people wear to these." }, { need: "compare", say: "Found two dresses I love. Which is better value?" }, { need: "buy", say: "Okay, decided. Needs to arrive by Friday." }] },
+          { id: "m2", who: "Dev, 27", goal: "His first espresso machine, without regretting it.", col: "cobalt", legs: [{ need: "compare", say: "Three machines, wildly different prices. What's the difference?" }, { need: "real", say: "Do owners still love it after six months?" }, { need: "buy", say: "Sold. Where do I get it with a warranty?" }] },
+          { id: "m3", who: "Mei & friends", goal: "A weekend in Penang on a student budget.", col: "mint", legs: [{ need: "inspire", say: "What's even fun to do there?" }, { need: "tell", say: "Just give us a cheap two-day plan." }, { need: "real", say: "Is that guesthouse actually clean?" }] }
+        ],
+        note: "Illustrative fits for typical tasks. Real people mix platforms in their own ways."
+      },
+
+      /* GAME 02 · GET DISCOVERED */
+      discover: {
+        brand: "LOOP", what: "refillable shampoo bars (fictional)", query: "best shampoo bar for curly hair", slots: 5,
+        assets: [
+          { id: "page", k: "Clear product page", p: "Ingredients, hair types, price and how to use, in plain words.", fx: { clar: 2 }, kind: "Owned" },
+          { id: "guide", k: "Helpful switching guide", p: "\"Moving to a bar: the first two weeks\", honest about the adjustment.", fx: { clar: 1, comm: 1 }, kind: "Owned" },
+          { id: "faq", k: "Structured FAQ and specs", p: "Questions, sizes and ingredients laid out so machines and people can read them.", fx: { clar: 1, cons: 1 }, kind: "Owned" },
+          { id: "press", k: "Beauty editor's review", p: "An independent magazine tests LOOP on three hair types.", fx: { cred: 2 }, kind: "Earned" },
+          { id: "reviews", k: "Verified buyer reviews", p: "Real ratings on a big retailer, the four-star ones included.", fx: { cred: 1, comm: 1 }, kind: "Earned" },
+          { id: "thread", k: "Founder answers on Reddit", p: "Joins a curly-hair thread, says who she is, answers the tough questions.", fx: { comm: 2 }, kind: "Community" },
+          { id: "same", k: "One story everywhere", p: "The same name, description and claims on the site, stores and socials.", fx: { cons: 2 }, kind: "Owned" },
+          { id: "fake", k: "50 five-star reviews by the team", p: "Quick, glowing and entirely made up.", fx: { cred: -3 }, bad: true, kind: "Shady" },
+          { id: "stuff", k: "Keyword-stuffed blog post", p: "\"Best shampoo bar curly hair best bar shampoo curly…\"", fx: { clar: -1 }, seo: 1, bad: true, kind: "Shady" },
+          { id: "claim", k: "\"Dermatologists' #1 pick\"", p: "No dermatologist was involved.", fx: { cred: -3 }, bad: true, kind: "Shady" }
+        ],
+        dims: [
+          { id: "clar", k: "Clarity" }, { id: "cred", k: "Credibility" }, { id: "comm", k: "Community" }, { id: "cons", k: "Consistency" }
+        ],
+        rivals: ["CurlCo Bar · 4.6★ · \"Sulphate-free bar for curls\"", "Shampoo bars for curly hair: 12 tested · BeautyDesk", "r/curlyhair · \"Has anyone switched to a bar?\"", "Bare Bar · \"Plastic-free haircare\"", "Is a shampoo bar good for curly hair? · HairHub"],
+        note: "Illustrative simulation. It rewards clarity, credibility, community and consistency to show the idea; it doesn't replicate any real ranking algorithm."
+      },
+
+      /* GAME 03 · SPOT THE SPONSORED */
+      sponsored: {
+        lenses: [
+          { id: "organic", k: "Organic", p: "Nobody paid for this." },
+          { id: "relevant", k: "Sponsored · relevant", p: "Paid, labelled and matched to the need." },
+          { id: "offtarget", k: "Sponsored · off-target", p: "Paid and labelled, but nothing to do with the need." },
+          { id: "hidden", k: "Hidden ad", p: "Commercial, but not clearly disclosed." }
+        ],
+        cases: [
+          { id: "c1", q: "My flat feet hurt after runs. What running shoes should I look at?",
+            items: [
+              { id: "a", kind: "text", t: "Look for stability or motion-control shoes with firm arch support, and consider a gait check at a running store.", ans: "organic", why: "General advice, not tied to any brand. Organic." },
+              { id: "b", kind: "card", label: "Sponsored", t: "StrideLab Stability 3 · built for overpronation · Free gait scan in store", ans: "relevant", why: "Clearly labelled, and it answers the exact need. That's an ad done right." },
+              { id: "c", kind: "text", t: "Lots of runners love the Kova Glide, now 20% off with code RUN20.", fine: "partner", ans: "hidden", why: "A discount code inside the answer, disclosed only by a tiny grey word. Commercial, poorly labelled." },
+              { id: "d", kind: "card", label: "Sponsored", t: "CryptoVault · Earn while you sleep", ans: "offtarget", why: "Labelled, but irrelevant to sore feet. It wastes the advertiser's money and the reader's attention." },
+              { id: "e", kind: "sources", t: "Sources: a podiatry association guide · a runners' forum thread", ans: "organic", why: "Citations show where the answer came from. Organic, and useful for trust." }
+            ] },
+          { id: "c2", q: "Cheap places near campus that serve dinner after 10pm?",
+            items: [
+              { id: "a", kind: "list", t: "Ah Seng's Noodles (till 1am) · Campus Prata (24h) · Mama Rice Bowl (till 11pm)", ans: "organic", why: "Places drawn from listings and reviews, with no paid label. Organic." },
+              { id: "b", kind: "card", label: "Featured", t: "★ Noodle Nest · late-night set S$6.90", fine: "featured", ans: "hidden", why: "\"Featured\" is a paid slot here, but nothing says so. Vague labels are poor disclosure." },
+              { id: "c", kind: "card", label: "Sponsored", t: "SupperRun delivery · 30% off your first late-night order", ans: "relevant", why: "Labelled and contextual: someone hungry at 10pm might want delivery." },
+              { id: "d", kind: "card", label: "Ad", t: "Timeless · Swiss watches from S$4,900", ans: "offtarget", why: "Labelled, but a luxury watch is the opposite of a cheap supper." },
+              { id: "e", kind: "chip", t: "Want vegetarian options too?", ans: "organic", why: "A follow-up suggestion from the assistant, not an ad. Organic." }
+            ] }
+        ],
+        note: "Invented conversations, brands and labels. Disclosure rules and formats differ by platform and market."
+      },
+
+      /* GAME 04 · THE CREATIVE LAB */
+      lab: {
+        brief: { client: "Moon & Co. Bakery (fictional)", job: "A Mid-Autumn campaign for three new mooncake flavours, running across social, outdoor and delivery apps in Singapore.", must: "Feel genuinely local, ship 20 placements in a week, and keep customers' trust." },
+        lanes: [{ id: "human", k: "Human-led" }, { id: "hybrid", k: "Hybrid" }, { id: "ai", k: "AI-assisted" }],
+        dims: [{ id: "speed", k: "Production speed" }, { id: "rel", k: "Cultural relevance" }, { id: "orig", k: "Originality" }, { id: "trust", k: "Audience trust" }],
+        tasks: [
+          { id: "insight", k: "Cultural insight", p: "What the festival means to our customers.", fx: { human: { rel: 3, orig: 1, trust: 1, speed: -1 }, hybrid: { rel: 2, orig: 1 }, ai: { rel: -2, orig: -1, trust: -1, speed: 1 } },
+            say: { human: "The team's own family stories surface a sharp, local insight.", hybrid: "AI gathers trends; the team picks the one that rings true.", ai: "A tidy summary of festival clichés. Accurate, but nobody feels it." } },
+          { id: "concept", k: "Big idea", p: "The one thought the campaign hangs on.", fx: { human: { orig: 2, rel: 1, speed: -1 }, hybrid: { orig: 3, rel: 1 }, ai: { orig: -1, speed: 1 } },
+            say: { human: "Strong, but the team only explored three routes.", hybrid: "AI spins up 40 rough routes; the team spots the one worth making.", ai: "A competent idea that looks a lot like everyone else's." } },
+          { id: "copy", k: "Copy variations", p: "Headlines and captions for every placement.", fx: { human: { orig: 1, speed: -1 }, hybrid: { orig: 1, speed: 2, rel: 1 }, ai: { speed: 2, orig: -1, rel: -1 } },
+            say: { human: "Beautifully written, slowly.", hybrid: "AI drafts dozens; a writer sharpens the best and fixes the tone.", ai: "Fast and fluent, with a few lines that sound translated." } },
+          { id: "visual", k: "Visual options", p: "Key visuals and their variations.", fx: { human: { orig: 1, speed: -2 }, hybrid: { speed: 2, orig: 1 }, ai: { speed: 3, orig: -1, trust: -1 } },
+            say: { human: "Hand-crafted and lovely. It took most of the week.", hybrid: "AI explores looks; a designer chooses and finishes them.", ai: "Instant, glossy and slightly uncanny: one lantern has two handles." } },
+          { id: "resize", k: "Production & resizing", p: "Adapting everything to 20 placements.", fx: { human: { speed: -3 }, hybrid: { speed: 2 }, ai: { speed: 3 } },
+            say: { human: "Twenty resizes by hand. Nobody enjoyed it.", hybrid: "Automated, with a human spot-check.", ai: "Done before lunch. This is what automation is great at." } },
+          { id: "qc", k: "Final quality check", p: "Accuracy, tone and cultural sense, before launch.", fx: { human: { trust: 3, rel: 1 }, hybrid: { trust: 2, speed: 1 }, ai: { trust: -3, rel: -1 } },
+            say: { human: "A colleague catches a pun that wouldn't have landed.", hybrid: "AI flags typos; people judge tone and taste.", ai: "The typos are gone. The awkward joke went live." } }
+        ],
+        base: 5, pass: 7,
+        copy: { generic: "Celebrate Mid-Autumn with our delicious mooncakes!", local: "Three new flavours. Same old family argument about who gets the last slice." },
+        note: "Illustrative dials, not measurements. Many workflows are sensible; the point is the trade-offs."
+      },
+
+      /* GAME 05 · FEED FRENZY */
+      feed: {
+        product: { name: "PUFF Mini", what: "a clip-on neck fan (fictional)", price: "S$39" },
+        needs: [
+          { id: "ent", k: "Entertain me", who: "Scrollers", c: "pink" },
+          { id: "proof", k: "Prove it", who: "Researchers", c: "cobalt" },
+          { id: "seen", k: "Get me", who: "Commuters", c: "mint" },
+          { id: "mean", k: "Make it matter", who: "Gift-givers", c: "ivory" },
+          { id: "next", k: "What happens next?", who: "Series fans", c: "charcoal" }
+        ],
+        directions: [
+          { id: "humour", k: "Humour", line: "Me pretending I didn't just walk 400m in this heat.", aff: { ent: 3, seen: 2, next: 1 } },
+          { id: "demo", k: "Demonstration", line: "12 hours of battery, quieter than your aircon. Watch.", aff: { proof: 3, ent: 1, seen: 1 } },
+          { id: "relatable", k: "Relatable moment", line: "POV: the 8.15am train, and the person next to you has a fan.", aff: { seen: 3, ent: 2, proof: 1 } },
+          { id: "story", k: "Storytelling", line: "She sells kueh outdoors every morning. We made her day a little cooler.", aff: { mean: 3, seen: 1, next: 1 } },
+          { id: "episodic", k: "Episodic series", line: "Hot Takes, ep. 1: surviving the hawker queue at noon.", aff: { next: 3, ent: 2, mean: 1 } }
+        ],
+        openings: [
+          { id: "product", k: "Product first", p: "Show PUFF in the first second.", aff: { proof: 1 } },
+          { id: "problem", k: "Problem first", p: "Open on the sweaty moment.", aff: { seen: 1 } },
+          { id: "person", k: "Person first", p: "Open on a face and a feeling.", aff: { mean: 1, ent: 1 } }
+        ],
+        crowd: 40,
+        note: "Illustrative simulation. The delivery engine is fictional, loosely inspired by automated tools like Meta Advantage+; it doesn't model any real platform, and no result here predicts real performance."
+      }
+    },
+
+    game: {
+      name: "CONCEPT DRILL",
+      tagline: "Six quick challenges in two rounds. The second round is worth more.",
+      bonus: 0.25,
+      titles: [
+        { min: 95, name: "Algorithm Adapter" },
+        { min: 80, name: "Signal Reader" },
+        { min: 60, name: "Feed Apprentice" },
+        { min: 40, name: "Still Buffering" },
+        { min: 0, name: "Freshly Booted" }
+      ],
+      stages: [
+        {
+          id: "find", label: "Round 01", title: "Being found", brief: "Discovery, SEO and GEO.", points: 60,
+          challenges: [
+            {
+              type: "match", concept: "discovery",
+              prompt: "Match each task to a platform that suits it well. (Others can work too.)",
+              categories: ["TikTok", "Reddit", "AI assistant", "Online store"],
+              items: [
+                { text: "Browsing outfit ideas you didn't know to search for", answer: "TikTok" },
+                { text: "Reading owners' honest complaints after six months", answer: "Reddit" },
+                { text: "Getting a direct, two-day budget itinerary", answer: "AI assistant" },
+                { text: "Checking delivery and returns before you pay", answer: "Online store" }
+              ],
+              hint: "Think about what each platform is built for.",
+              explain: "Short video for inspiration, communities for real experiences, assistants for direct answers, stores for the purchase. Plenty of overlap exists, which is why intent matters.",
+              source: "Shift 01 · Search went everywhere"
+            },
+            {
+              type: "mcq", concept: "geo",
+              prompt: "What's the clearest difference between SEO and GEO?",
+              options: [
+                { id: "a", text: "SEO is about ranking in search results; GEO is about how a brand is represented in AI-generated answers" },
+                { id: "b", text: "GEO has replaced SEO, so SEO no longer matters" },
+                { id: "c", text: "GEO means paying AI tools to recommend you" },
+                { id: "d", text: "They're two names for the same thing" }
+              ],
+              answer: "a", hint: "A results page vs a written answer.",
+              explain: "SEO earns a place in results; GEO concerns how AI answers describe and cite a brand. They complement each other.",
+              source: "Shift 02 · From SEO to GEO"
+            },
+            {
+              type: "spot", concept: "geo",
+              prompt: "Notes on being found. Which one is wrong?",
+              statements: [
+                "Clear, consistent brand information helps both people and machines understand a brand.",
+                "Credible third-party coverage and genuine community discussion help a brand's visibility.",
+                "Publishing enough fake reviews guarantees an AI tool will recommend you.",
+                "GEO complements SEO rather than automatically replacing it."
+              ],
+              wrong: 2, hint: "Look for the word that promises too much.",
+              explain: "Nothing guarantees an AI recommendation, and fake reviews damage credibility.",
+              source: "Shift 02 · From SEO to GEO"
+            }
+          ]
+        },
+        {
+          id: "make", label: "Round 02", title: "Ads and creative", brief: "AI ads, creativity, targeting.", points: 90,
+          challenges: [
+            {
+              type: "mcq", concept: "aiads",
+              prompt: "Inside an AI answer about sore feet, which commercial message is handled best?",
+              options: [
+                { id: "a", text: "A clearly labelled sponsored card for stability running shoes" },
+                { id: "b", text: "A discount code woven into the answer with no label" },
+                { id: "c", text: "A labelled ad for a crypto app" },
+                { id: "d", text: "A \"featured\" pick that doesn't say it's paid" }
+              ],
+              answer: "a", hint: "Relevant and transparent.",
+              explain: "Relevant to the need and clearly disclosed. The others are hidden, vague or off-target.",
+              source: "Shift 03 · Ads move into the answer"
+            },
+            {
+              type: "match", concept: "creativity",
+              prompt: "Which way of working suits each task best? (One sensible answer each.)",
+              categories: ["Human-led", "Hybrid", "AI-assisted"],
+              items: [
+                { text: "Finding a cultural insight for a festival campaign", answer: "Human-led" },
+                { text: "Exploring dozens of headline options, then choosing", answer: "Hybrid" },
+                { text: "Resizing one ad for twenty placements", answer: "AI-assisted" }
+              ],
+              hint: "Lived experience, then judgement, then volume.",
+              explain: "Insight leans on lived experience; exploring options suits AI plus human judgement; resizing is repetitive production that automation handles well.",
+              source: "Shift 04 · Who made this?"
+            },
+            {
+              type: "order", concept: "targeting",
+              prompt: "Put a creative-led campaign with broad targeting in a sensible order.",
+              items: ["Set the strategy and the brief", "Make several distinct creative directions", "Launch broadly and let delivery find responders", "Test one change and learn from it"],
+              hint: "Strategy first, learning last.",
+              explain: "Automation handles delivery; people still own the strategy, the creative range and the experiments.",
+              source: "Shift 05 · Creative is the new targeting"
+            }
+          ]
+        }
+      ]
+    }
+  },
+
+  /* ------------------------------------------------------------------------
+     SESSION 06 · Crack the Feed (SCROLL MODE · BEHIND THE FEED)
+     The final session. Themes were informed by a secondary source (another
+     student's lecture notes, acknowledged on the Learn page); all wording,
+     examples, visuals and mechanics here are UNFOLD's own. BLIP, SIP STUDIO,
+     every creator, comment and number are fictional and illustrative.
+     ------------------------------------------------------------------------ */
+  {
+    id: "s06",
+    number: "06",
+    status: "live",
+    title: "Crack the Feed",
+    shortTitle: "Crack the Feed",
+    host: "Yinren Peh",
+    event: "ESSEC · Digital Platforms Test Drive",
+    dateLabel: "2026",
+    presenters: ["Yinren Peh"],
+    topics: ["Discovery-driven feeds", "Interest communities", "Entertainment to commerce", "Creator strategy", "Live shopping", "AI in creative"],
+    summary:
+      "Everyone scrolls. Not everyone understands what happens behind the screen. A feed that learns from every pause, communities built on passions, shops that look like entertainment, and creators who carry a brand further than an ad can.",
+
+    landing: {
+      tagline: "Everyone scrolls. Not everyone understands what happens behind the screen.",
+      kicker: "Crack the Feed · Scroll Mode · the final session",
+      notesLabel: "key takeaways", playCta: "Go behind the feed →", showObjectives: true, objectivesLabel: "Learning objectives · after this session you can",
+      cards: [
+        { k: "The session", h: "TikTok: entertainment, discovery, commerce", p: "Guest speaker Yinren Peh on how short-form entertainment became a place to discover and buy." },
+        { k: "Learn mode", h: "Six spreads", p: "From the feed that finds you to the shop that doesn't look like one. Short, visual, original." },
+        { k: "Play mode", h: "Behind the Feed", p: "Five levels on the fictional platform BLIP: train a feed, launch a bottle, cast creators, go live, then judge the results." }
+      ],
+      learn: { h: "Learn", p: "Six editorial spreads. About ten minutes." },
+      play: { h: "Play Scroll Mode", p: "BEHIND THE FEED. Five connected levels, about 10–15 minutes, ending in the season finale." },
+      cta: "You've read the feed. Now go <em>run</em> it."
+    },
+
+    objectives: [
+      "Explain how behavioural signals shape a discovery-driven feed, and why it mixes familiar and new interests.",
+      "Describe how interest communities, search and new formats create openings for brands.",
+      "Show how entertainment, discovery and purchase can happen in one place, and why brand and performance work together.",
+      "Choose creators for a role, weighing reach, relevance, credibility, freedom and cost.",
+      "Read social-commerce results correctly: GMV, revenue and profit are not the same thing.",
+      "Tell recommendation AI from generative AI, and say where human judgement still matters."
+    ],
+
+    takeaways: [
+      "Discovery feeds lean on predicted interest, learned from signals like watching, skipping, liking, sharing and saving.",
+      "Good feeds mostly serve what you like and sometimes test something new. That's how communities find new members.",
+      "People gather around passions, not age brackets. Brands earn a place by being relevant to those communities.",
+      "Journeys wander: entertainment can turn into curiosity, discovery and purchase, or not, in any order.",
+      "The biggest audience isn't always the right one. Fit, credibility and disclosure matter as much as reach.",
+      "Views aren't value. Discounts can lift GMV while eroding profit; AI can speed production but doesn't guarantee quality."
+    ],
+
+    chapters: [
+      { label: "Spread 01", title: "The internet found you.", intro: "Old feeds started with who you know. Discovery feeds start with what you might like.", blocks: [{ special: "bf-found" }] },
+      { label: "Spread 02", title: "Find your people.", intro: "Communities form around passions, and they're wildly mixed in age and background.", blocks: [{ special: "bf-people" }] },
+      { label: "Spread 03", title: "I was just scrolling…", intro: "One possible journey from a laugh to a purchase. Not a funnel: a wander.", blocks: [{ special: "bf-scroll" }] },
+      { label: "Spread 04", title: "Fame is not the same as influence.", intro: "Every creator does a different job. Cast for the job.", blocks: [{ special: "bf-fame" }] },
+      { label: "Spread 05", title: "The shop that never looked like a shop.", intro: "Entertainment with a checkout button. And a spreadsheet behind it.", blocks: [{ special: "bf-shop" }] },
+      { label: "Spread 06", title: "Made by AI. Watched by humans.", intro: "Two very different AIs live on a platform. One picks what you see. One helps make it.", blocks: [{ special: "bf-ai" }, { h: "Key terms", special: "glossary" }] }
+    ],
+
+    learnArt: {
+      credit: { t: "Secondary reference: the themes on this page were informed by Clarys's KRILLION lecture notes. All wording, examples and visuals here are UNFOLD's own; nothing is quoted from the speaker or taken from original slides.", url: "https://krillionwithclarys.vercel.app/#/speaker/6", label: "KRILLION · Session 6 notes" },
+      found: {
+        signals: [
+          { k: "Watch", p: "Stayed to the end? Probably interesting." },
+          { k: "Skip", p: "Gone in a second? Probably not." },
+          { k: "Like", p: "A light, quick yes." },
+          { k: "Share", p: "Worth passing on. A strong yes." },
+          { k: "Save", p: "Worth coming back to. Often the strongest." }
+        ],
+        mix: "Mostly more of what you like, plus the occasional wildcard to test something new.",
+        note: "Simplified and illustrative. Real systems weigh many more signals, and most social platforms use recommendation algorithms; the difference is how much they lean on connections versus interests."
+      },
+      people: {
+        stars: [
+          { k: "Food", x: 18, y: 24, c: "pink" }, { k: "Fitness", x: 44, y: 14, c: "mint" }, { k: "Gaming", x: 74, y: 20, c: "cobalt" }, { k: "Beauty", x: 88, y: 46, c: "pink" },
+          { k: "Travel", x: 62, y: 52, c: "mint" }, { k: "Learning", x: 30, y: 58, c: "ivory" }, { k: "Fashion", x: 12, y: 78, c: "cobalt" }, { k: "Home & DIY", x: 72, y: 84, c: "ivory" }
+        ],
+        people: [
+          { who: "Aisha, 17", star: "Learning" }, { who: "Ben, 64", star: "Learning" }, { who: "Wei, 23", star: "Gaming" }, { who: "Rosa, 41", star: "Gaming" },
+          { who: "Kai, 30", star: "Food" }, { who: "Mrs Tan, 58", star: "Food" }, { who: "Lena, 19", star: "Fitness" }, { who: "Omar, 52", star: "Fitness" }
+        ],
+        notes: [
+          { k: "Search", p: "People don't only scroll; they search inside the app for recipes, reviews and how-tos. Being findable there matters." },
+          { k: "Micro-dramas", p: "Short, episodic stories made for phones. A new format, and a new place for brands to appear naturally." },
+          { k: "Trends to tables", p: "Online trends can spill offline: a fictional #PicnicCore wave sells out gingham blankets at a market that never advertised." },
+          { k: "Join, don't jump", p: "Brands should join the conversations they genuinely belong in, not every trend that passes." }
+        ]
+      },
+      scroll: {
+        steps: [
+          { k: "Entertain", t: "A cat knocks a water bottle off a desk. 40 seconds of chaos.", ui: "video" },
+          { k: "Curious", t: "Top comment: “wait, the bottle survived?? which one is that”", ui: "comment" },
+          { k: "Discover", t: "A product tag on the video: SIP STUDIO Bottle.", ui: "tag" },
+          { k: "Consider", t: "She searches it. Two creator reviews, one leak test.", ui: "search" },
+          { k: "Purchase", t: "Checks out in-app. Picks cobalt.", ui: "cart" },
+          { k: "Share", t: "Posts her own unboxing. The loop starts again for someone else.", ui: "post" }
+        ],
+        branches: ["Scrolls past and forgets it", "Comes back a week later via search", "Buys it in a shop instead", "Saves it for her birthday list"],
+        brand: "Brand-building makes people remember you when they're not shopping yet. Performance marketing helps them act when they are. On a single platform, the two can feed each other.",
+        note: "A fictional journey. Real people skip steps, loop back and leave."
+      },
+      fame: {
+        creators: [
+          { id: "celeb", tier: "Celebrity", name: "Maxine Lowe", handle: "@maxinelowe", av: "pink", bars: { reach: 10, relevance: 4, cred: 5, freedom: 2, commerce: 6 }, job: "Fame and fast awareness. Expensive, tightly managed, and not obviously into water bottles." },
+          { id: "est", tier: "Established creator", name: "Jules on the Go", handle: "@julesonthego", av: "cobalt", bars: { reach: 7, relevance: 6, cred: 7, freedom: 6, commerce: 6 }, job: "Polished storytelling to a loyal lifestyle audience." },
+          { id: "niche", tier: "Niche creator", name: "Desk Diaries", handle: "@deskdiaries", av: "mint", bars: { reach: 3, relevance: 10, cred: 9, freedom: 8, commerce: 7 }, job: "Small, obsessive community. When they recommend something, people listen." },
+          { id: "aff", tier: "Affiliate", name: "Deal Hunter Dee", handle: "@dealhunterdee", av: "ivory", bars: { reach: 4, relevance: 5, cred: 6, freedom: 7, commerce: 9 }, job: "Paid on commission per sale. Built to convert, less to build a brand." }
+        ],
+        rules: ["Keep the creator's voice: it's why people follow them.", "Respect the brand's values and only make claims you can back up.", "Disclose the partnership, every time.", "Stories build memory; demonstrations and reasons to believe help bigger purchases."],
+        note: "Fictional creators. Bars are illustrative ratings, not data."
+      },
+      shop: {
+        tags: [
+          { k: "Shoppable video", p: "Tap the product while it's on screen." },
+          { k: "Live demo", p: "Show it working, answer questions in real time." },
+          { k: "Affiliates", p: "Creators earn a commission on each sale they drive." },
+          { k: "Hero SKU", p: "Find the one product people want most, then scale it." },
+          { k: "Exclusive variant", p: "A colour or bundle only available here." },
+          { k: "Promotions", p: "Discounts lift orders, and squeeze margins." }
+        ],
+        money: { list: 32, units: 100, discount: 6, returns: 4, cogs: 9, fees: 3.2, comm: 2.5, ship: 3 },
+        cannibal: "Watch out for cannibalisation: a cheaper live-only deal can pull sales away from your own website or retail partners instead of creating new ones.",
+        note: "Illustrative unit economics for a fictional bottle. Definitions of GMV and revenue vary between companies; this is a simplified view."
+      },
+      ai: {
+        rec: { k: "Recommendation AI", p: "Decides what you see. Learns from behaviour. Runs the feed." },
+        gen: { k: "Generative AI", p: "Helps make what you see. Drafts product videos, variations and adaptations." },
+        line: [
+          { k: "Brief", who: "Human" }, { k: "Draft 30 product videos", who: "AI" }, { k: "Pick, fix, add the real insight", who: "Human" },
+          { k: "Adapt to 6 formats", who: "AI" }, { k: "Check claims & brand safety", who: "Human" }, { k: "Label as AI-generated where needed", who: "Human" }
+        ],
+        big: "Made faster isn't the same as made better.",
+        note: "Illustrative workflow. Labelling rules differ by platform and market."
+      }
+    },
+
+    glossary: [
+      { term: "Discovery-driven feed", def: "A feed that ranks content mainly by predicted interest, not only by who you follow." },
+      { term: "Behavioural signal", def: "An action a system can learn from: watching, skipping, liking, sharing, saving, searching." },
+      { term: "Exploration", def: "Showing something outside a person's known interests to test whether they might like it." },
+      { term: "Interest community", def: "People connected by a shared passion rather than by age or location." },
+      { term: "Shoppable content", def: "Video or live content with products you can buy without leaving it." },
+      { term: "Affiliate", def: "A creator paid a commission on the sales they drive." },
+      { term: "Hero SKU", def: "The single product that drives most demand, which a brand focuses on and scales." },
+      { term: "GMV", def: "Gross merchandise value: the total value of goods sold, before returns, discounts and costs are taken off (definitions vary)." },
+      { term: "Contribution", def: "What's left from sales after the direct costs of each sale, such as product, fees, commission and shipping." },
+      { term: "Cannibalisation", def: "When a new channel or deal takes sales from your existing ones instead of adding new sales." },
+      { term: "Generative AI", def: "AI that creates content, such as text, images or video, as opposed to AI that recommends it." },
+      { term: "Simulated, not real data", note: true, def: "BLIP, SIP STUDIO, every creator, comment, audience and number in BEHIND THE FEED is fictional. Nothing recreates TikTok's or any platform's real algorithm." }
+    ],
+    theme: { motif: "feed", primary: "pink", secondary: "cobalt", label: "Short-form arcade" },
+    cover: { lines: ["Crack the", "Feed"], sub: "Everyone scrolls. Not everyone understands what happens behind the screen." },
+
+    concepts: {
+      discovery: { name: "Discovery-driven distribution", chapter: 0 },
+      community: { name: "Interest communities and culture", chapter: 1 },
+      journey: { name: "Entertainment to commerce", chapter: 2 },
+      creators: { name: "Creator strategy", chapter: 3 },
+      commerce: { name: "Social commerce", chapter: 4 },
+      ai: { name: "Recommendation vs generative AI", chapter: 5 }
+    },
+
+    achievements: [
+      { id: "s06-trained", name: "Feed Trainer", desc: "Train your BLIP feed in Level 01.", rule: { type: "scrollFlag", flag: "trained" } },
+      { id: "s06-bubble", name: "Bubble Breaker", desc: "Reach five communities in Level 02 without a premature broad push.", rule: { type: "scrollFlag", flag: "bubble" } },
+      { id: "s06-casting", name: "Casting Director", desc: "Cast a roster within budget with every Level 03 meter at 50 or above.", rule: { type: "scrollFlag", flag: "casting" } },
+      { id: "s06-live", name: "Live & Profitable", desc: "End the Level 04 stream with positive contribution and at most one discount.", rule: { type: "scrollFlag", flag: "live" } },
+      { id: "s06-valuable", name: "Viral AND Valuable", desc: "Score 60+ on all four results dimensions in Level 05.", rule: { type: "scrollFlag", flag: "valuable" } },
+      { id: "s06-finale", name: "Season Finale", desc: "Finish BEHIND THE FEED and reach the final UNFOLD.", rule: { type: "scrollFlag", flag: "finale" } },
+      { id: "s06-drilled", name: "Scroll Check", desc: "Finish the Session 06 concept drill.", rule: { type: "plays", min: 1 } },
+      { id: "s06-glossary", name: "Fluent in Feed", desc: "Open every Session 06 key term.", rule: { type: "terms" } }
+    ],
+    mode: "SCROLL MODE",
+
+    scroll: {
+      v: 1,
+      name: "BEHIND THE FEED",
+      platform: "BLIP",
+      tagline: "Five levels on BLIP, a fictional short-form platform. Scroll it, run it, cast it, sell on it, then judge what it was worth.",
+      simNote: "BLIP, SIP STUDIO, every creator, comment, audience and number here is fictional. The recommendation model is a simplified educational simulation, not a recreation of TikTok's or any platform's algorithm.",
+      ranks: [{ min: 85, name: "Feed Whisperer" }, { min: 65, name: "Growth Lead" }, { min: 45, name: "Rising Creator" }, { min: 0, name: "Fresh Scroller" }],
+      product: { brand: "SIP STUDIO", name: "The Sip Bottle", what: "a stylish, leak-proof reusable bottle (fictional)", price: 32 },
+      levels: [
+        { id: "l1", code: "01", name: "Train the Feed", role: "Consumer", max: 150 },
+        { id: "l2", code: "02", name: "Break Out of the Bubble", role: "Distribution operator", max: 200 },
+        { id: "l3", code: "03", name: "The Creator Casting Room", role: "Creator strategist", max: 200 },
+        { id: "l4", code: "04", name: "You're Live!", role: "Livestream host", max: 250 },
+        { id: "l5", code: "05", name: "Viral or Valuable?", role: "Brand decision-maker", max: 200 }
+      ],
+
+      /* L1 · feed */
+      cats: [
+        { id: "food", k: "Food", c: "pink" }, { id: "fit", k: "Fitness", c: "mint" }, { id: "game", k: "Gaming", c: "cobalt" }, { id: "travel", k: "Travel", c: "mint" },
+        { id: "beauty", k: "Beauty", c: "pink" }, { id: "pets", k: "Pets", c: "ivory" }, { id: "learn", k: "Learning", c: "ivory" }, { id: "diy", k: "Home & DIY", c: "cobalt" }
+      ],
+      posts: [
+        { cat: "food", t: "3-ingredient kaya toast that actually works", by: "@kopiandcrumbs" }, { cat: "food", t: "Rating every hawker chilli I can find", by: "@chilliscore" }, { cat: "food", t: "Midnight ramen, but make it fancy", by: "@latebites" },
+        { cat: "fit", t: "10-minute stretch for desk necks", by: "@coachrafi" }, { cat: "fit", t: "My first 5k: an honest diary", by: "@slowrunclub" }, { cat: "fit", t: "Gym myths, debunked in 30s", by: "@liftlogic" },
+        { cat: "game", t: "Speedrun fail compilation, part 4", by: "@pixelpanic" }, { cat: "game", t: "Cosy games for rainy days", by: "@softsave" }, { cat: "game", t: "Building a city that never sleeps", by: "@blockmayor" },
+        { cat: "travel", t: "A day in Ipoh for S$40", by: "@backpackbudget" }, { cat: "travel", t: "Night train packing hacks", by: "@railroam" }, { cat: "travel", t: "The quietest beach I've ever found", by: "@tidewalker" },
+        { cat: "beauty", t: "Sunscreen that doesn't leave a white cast", by: "@glowtest" }, { cat: "beauty", t: "Testing a 5-step routine for a week", by: "@skinsceptic" }, { cat: "beauty", t: "Nail art with a toothpick", by: "@tinybrush" },
+        { cat: "pets", t: "My cat vs. the new water bottle", by: "@mochithecat" }, { cat: "pets", t: "Teaching a puppy to wait", by: "@goodboyacademy" }, { cat: "pets", t: "Rescue hamster's first maze", by: "@tinypaws" },
+        { cat: "learn", t: "Compound interest with pizza slices", by: "@moneybites" }, { cat: "learn", t: "Why the sky turns orange", by: "@curiouscloud" }, { cat: "learn", t: "Learn 10 Korean words before lunch", by: "@wordaday" },
+        { cat: "diy", t: "Desk setup under S$100", by: "@deskdiaries" }, { cat: "diy", t: "Fixing a wobbly chair in 2 minutes", by: "@fixitfern" }, { cat: "diy", t: "Tiny balcony garden glow-up", by: "@potplanted" }
+      ],
+      feedLen: 12, explore: [3, 7, 10],
+      sig: { watch: 1, skip: -1, like: 2, save: 3 },
+
+      /* L2 · distribution network (illustrative) */
+      net: {
+        nodes: [
+          { id: "desk", k: "Desk setups", x: 50, y: 50, size: 8, aff: 0.8 },
+          { id: "study", k: "Study-with-me", x: 22, y: 30, size: 9, aff: 0.7 },
+          { id: "commute", k: "Commuters", x: 78, y: 30, size: 10, aff: 0.75 },
+          { id: "eco", k: "Eco living", x: 30, y: 78, size: 7, aff: 0.8 },
+          { id: "gym", k: "Gym & running", x: 88, y: 66, size: 11, aff: 0.7 },
+          { id: "hike", k: "Hiking", x: 60, y: 85, size: 6, aff: 0.65 },
+          { id: "game", k: "Gaming", x: 12, y: 56, size: 13, aff: 0.3 },
+          { id: "beauty", k: "Beauty", x: 50, y: 17, size: 13, aff: 0.4 }
+        ],
+        edges: [["desk", "study"], ["desk", "commute"], ["desk", "eco"], ["commute", "gym"], ["eco", "hike"], ["gym", "hike"], ["study", "game"], ["commute", "beauty"], ["study", "beauty"], ["eco", "gym"]],
+        waves: 4, pass: 0.3,
+        actions: [
+          { id: "hook", k: "Sharpen the opening hook", p: "Re-cut the first two seconds so people stay." },
+          { id: "adapt", k: "Adapt the creative", p: "Tailor a version for one community you're testing." },
+          { id: "explore", k: "Explore an adjacent community", p: "Test the video with one neighbouring community." },
+          { id: "broad", k: "Expand distribution broadly", p: "Push it to every community at once." }
+        ]
+      },
+
+      /* L3 · casting (illustrative) */
+      cast: {
+        budget: 20000,
+        creators: [
+          { id: "maxine", name: "Maxine Lowe", handle: "@maxinelowe", tier: "Celebrity", fol: "2.4M", cost: 14000, reach: 10, rel: 3, cred: 5, memory: 8, commerce: 5, style: "Glossy, managed, big moments", plus: "Instant fame and awareness", minus: "Costly; little natural link to bottles", av: "pink", hair: 1 },
+          { id: "jules", name: "Jules on the Go", handle: "@julesonthego", tier: "Established", fol: "620K", cost: 7000, reach: 7, rel: 6, cred: 7, memory: 8, commerce: 6, style: "Cinematic day-in-the-life stories", plus: "Storytelling that sticks", minus: "Broad lifestyle audience, mid-price", av: "cobalt", hair: 2 },
+          { id: "rafi", name: "Coach Rafi", handle: "@coachrafi", tier: "Established", fol: "380K", cost: 5500, reach: 6, rel: 7, cred: 8, memory: 6, commerce: 6, style: "Workouts, honest gear talk", plus: "Fitness credibility for hydration", minus: "Will refuse vague claims", av: "mint", hair: 3 },
+          { id: "noor", name: "Desk Diaries", handle: "@deskdiaries", tier: "Niche", fol: "48K", cost: 1800, reach: 3, rel: 10, cred: 9, memory: 5, commerce: 7, style: "Obsessive desk-setup reviews", plus: "Perfect fit, trusted community", minus: "Small reach", av: "ivory", hair: 4 },
+          { id: "mei", name: "Trail Mei", handle: "@trailmei", tier: "Niche", fol: "32K", cost: 1500, reach: 2, rel: 8, cred: 9, memory: 5, commerce: 6, style: "Weekend hikes, gear that survives", plus: "Real-world durability tests", minus: "Small, outdoorsy audience", av: "mint", hair: 5 },
+          { id: "ken", name: "Zero-Waste Ken", handle: "@zerowasteken", tier: "Niche", fol: "26K", cost: 1200, reach: 2, rel: 8, cred: 8, memory: 4, commerce: 5, style: "Low-waste living, practical swaps", plus: "Credible on reusables", minus: "Sceptical of hype", av: "cobalt", hair: 6 },
+          { id: "dee", name: "Deal Hunter Dee", handle: "@dealhunterdee", tier: "Affiliate", fol: "210K", cost: 300, commission: 0.15, reach: 4, rel: 5, cred: 5, memory: 2, commerce: 9, style: "Fast deal round-ups", plus: "Converts, paid per sale", minus: "Little brand-building; commission cuts margin", av: "pink", hair: 7 },
+          { id: "raj", name: "Review Raj", handle: "@reviewraj", tier: "Affiliate", fol: "95K", cost: 500, commission: 0.12, reach: 3, rel: 6, cred: 7, memory: 3, commerce: 8, style: "Side-by-side product tests", plus: "Reasons to believe, paid per sale", minus: "Commission cuts margin", av: "ivory", hair: 8 }
+        ],
+        freedom: [
+          { id: "script", k: "Script it", p: "Word-for-word script. Consistent, but it sounds like an ad." },
+          { id: "guide", k: "Guide it", p: "A brief with must-haves: accurate claims, key message, disclosure. Voice stays theirs." },
+          { id: "free", k: "Free rein", p: "Just send the bottle. Authentic, but messages and claims can drift." }
+        ]
+      },
+
+      /* L4 · live (illustrative) */
+      live: {
+        rounds: 6,
+        variants: [
+          { id: "ivory", k: "Classic Ivory", stock: 400, c: "#F5F1E8" },
+          { id: "cobalt", k: "Deep Cobalt", stock: 400, c: "#405CFF" },
+          { id: "pink", k: "Live Pink", stock: 120, c: "#FF72B6", exclusive: true }
+        ],
+        unit: { price: 32, cogs: 9, ship: 3, fee: 0.08, discount: 0.15, exclusivePrice: 34 },
+        actions: [
+          { id: "demo", k: "Demonstrate it", p: "Ice test, shake test, the works." },
+          { id: "answer", k: "Answer the question", p: "Read the pinned comment and reply on camera." },
+          { id: "exclusive", k: "Reveal the exclusive colour", p: "Live Pink, only on this stream." },
+          { id: "story", k: "Tell the brand story", p: "Why SIP STUDIO exists." },
+          { id: "discount", k: "Drop a 15% discount", p: "Instant orders. Thinner margins." },
+          { id: "concern", k: "Address the concern", p: "Face the worry head-on." }
+        ],
+        beats: [
+          { q: "does it actually keep ice for a whole day??", by: "@frostbite", need: "demo", fx: "functional" },
+          { q: "is it dishwasher safe or nah", by: "@lazysunday", need: "answer", fx: "question" },
+          { q: "kinda pricey for a bottle ngl", by: "@budgetbea", need: "story", alt: "exclusive", fx: "price" },
+          { q: "my last bottle leaked in my bag 😭 why trust this one", by: "@soggybag", need: "concern", alt: "demo", fx: "concern" },
+          { q: "any other colours? the ivory is cute but", by: "@colourcrush", need: "exclusive", fx: "variety" },
+          { q: "ok I'm convinced, last call?", by: "@finallyhere", need: "any", fx: "close" }
+        ],
+        chatter: ["the ivory one is so clean", "first time catching a live!", "is that a cat in the back 😂", "need this for the gym", "lid looks sturdy", "how heavy is it?", "sending this to my sister", "where's it made?", "ok the colour", "my desk needs this", "is there a straw lid", "hi from penang!"]
+      },
+
+      /* L5 · AI decision */
+      ai: [
+        { id: "auto", k: "All-AI, auto-posted", p: "AI generates 60 product videos and posts them straight away. No review, no labels." },
+        { id: "human", k: "Human-led only", p: "Your team makes six hand-crafted videos. Beautiful, slow, expensive." },
+        { id: "hybrid", k: "Hybrid, reviewed and labelled", p: "AI drafts and adapts; people choose, fix, check claims and brand safety, and label AI content." }
+      ],
+      checks: [
+        { id: "label", k: "Label AI-generated content where required" },
+        { id: "review", k: "Human review before anything goes live" },
+        { id: "brand", k: "Check against brand guidelines and claims" }
+      ],
+      finale: { line1: "The end of the course.", line2: "Not the end of curiosity.", sign: "Stay curious. Keep unfolding." }
+    },
+
+    game: {
+      name: "CONCEPT DRILL",
+      tagline: "Six quick challenges in two rounds. The second round is worth more.",
+      bonus: 0.25,
+      titles: [
+        { min: 95, name: "Feed Whisperer" }, { min: 80, name: "Growth Lead" }, { min: 60, name: "Rising Creator" }, { min: 40, name: "Still Scrolling" }, { min: 0, name: "Fresh Scroller" }
+      ],
+      stages: [
+        {
+          id: "feed", label: "Round 01", title: "The feed", brief: "Signals, communities, journeys.", points: 60,
+          challenges: [
+            { type: "order", concept: "discovery", prompt: "Order these signals from weakest to strongest, in the simplified model used here.", items: ["Skip", "Watch to the end", "Like", "Save"], hint: "Coming back later beats a quick tap.", explain: "In UNFOLD's simplified model, a skip counts against a topic, a full watch is a mild yes, a like stronger, and a save strongest. Real systems weigh many more signals.", source: "Spread 01 · The internet found you." },
+            { type: "spot", concept: "community", prompt: "Notes on interest communities. Which one is wrong?", statements: ["Communities often form around shared passions rather than age.", "People search inside short-video apps for recipes and reviews.", "Brands should jump on every trending sound, whether or not it fits them.", "Online trends can change what people buy offline."], wrong: 2, hint: "Relevance beats ubiquity.", explain: "Brands do better joining conversations they genuinely belong in.", source: "Spread 02 · Find your people." },
+            { type: "mcq", concept: "journey", prompt: "What's the most accurate way to describe a shopper's journey on an entertainment platform?", options: [{ id: "a", text: "It can move from entertainment to purchase in one place, but often loops, pauses or leaves" }, { id: "b", text: "It always follows awareness, consideration, purchase in that order" }, { id: "c", text: "Entertainment content never leads to sales" }, { id: "d", text: "Only discounts make people buy" }], answer: "a", hint: "Not a funnel.", explain: "Journeys can happen in one place but are rarely linear.", source: "Spread 03 · I was just scrolling…" }
+          ]
+        },
+        {
+          id: "sell", label: "Round 02", title: "The money", brief: "Creators, commerce, AI.", points: 90,
+          challenges: [
+            { type: "match", concept: "creators", prompt: "Match each creator type to the job it suits best.", categories: ["Celebrity", "Niche creator", "Affiliate"], items: [{ text: "Fast, broad awareness for a launch", answer: "Celebrity" }, { text: "Trusted recommendation inside a passionate community", answer: "Niche creator" }, { text: "Sales paid per conversion", answer: "Affiliate" }], hint: "Reach, trust, conversion.", explain: "Each creator type does a different job; strategy is choosing the mix.", source: "Spread 04 · Fame is not the same as influence." },
+            { type: "mcq", concept: "commerce", prompt: "A livestream sells S$10,000 of bottles at list price, after heavy discounts. What do you actually know?", options: [{ id: "a", text: "GMV, but not revenue or profit: discounts, returns, fees and costs still come off" }, { id: "b", text: "The brand made S$10,000 profit" }, { id: "c", text: "Revenue and GMV are always the same" }, { id: "d", text: "Discounts always increase profit" }], answer: "a", hint: "Three different numbers.", explain: "GMV is the headline sales value; revenue is after discounts and returns; profit is after costs.", source: "Spread 05 · The shop that never looked like a shop." },
+            { type: "match", concept: "ai", prompt: "Recommendation AI or generative AI?", categories: ["Recommendation AI", "Generative AI"], items: [{ text: "Deciding which video appears next in your feed", answer: "Recommendation AI" }, { text: "Drafting 30 versions of a product video", answer: "Generative AI" }, { text: "Learning from what you skip", answer: "Recommendation AI" }, { text: "Adapting one ad into six formats", answer: "Generative AI" }], hint: "Choosing vs making.", explain: "One ranks what you see; the other helps produce it, with people still reviewing.", source: "Spread 06 · Made by AI. Watched by humans." }
+          ]
+        }
+      ]
+    }
+  },
+
+  /* ------------------------------------------------------------------------
      PLACEHOLDERS — sessions that haven't run yet or have no materials.
      Keep status "upcoming" and title null until the materials arrive.
      ------------------------------------------------------------------------ */

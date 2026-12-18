@@ -16,7 +16,7 @@ No build step, no dependencies, no server and no API keys. It's plain HTML, CSS 
 
 ## Pages
 
-`#home` · `#sessions` · `#s01` (learn) · `#s01-play` (BUILD MODE: SHIP IT mission) · `#s01-drill` (concept drill) · `#s02` (learn) · `#s02-play` (AGENCY MODE: THE HANDOFF) · `#s02-drill` (concept drill) · `#s03` (learn) · `#s03-play` (FIELD MODE: THE DIG) · `#s03-drill` (concept drill) · `#progress` · `#about`
+`#home` · `#sessions` · `#s01` (learn) · `#s01-play` (BUILD MODE: SHIP IT mission) · `#s01-drill` (concept drill) · `#s02` (learn) · `#s02-play` (AGENCY MODE: THE HANDOFF) · `#s02-drill` (concept drill) · `#s03` (learn) · `#s03-play` (FIELD MODE: THE DIG) · `#s03-drill` (concept drill) · `#s04` (learn) · `#s04-play` (SCALE MODE: THE CREATIVE FACTORY) · `#s04-drill` (concept drill) · `#s05` (learn) · `#s05-play` (SIGNAL MODE: THE PLAYBOOK) · `#s05-drill` (concept drill) · `#s06` (learn) · `#s06-play` (SCROLL MODE: BEHIND THE FEED) · `#s06-drill` (concept drill) · `#progress` · `#about`
 
 ### Look and feel notes
 
@@ -91,7 +91,58 @@ Session 03 uses a third game type, THE DIG. The student is a Field Investigator 
 
 The code lives in the FIELD MODE section of `app.js`; styles are scoped to `.game--field`, `.dig-*` and `[data-session="s03"]`.
 
-**Sound (FIELD MODE only).** Short effects generated with the Web Audio API (no audio files, no libraries): a tap for options, bleeps for picks and right/wrong calls, a glitch stinger between stages, jingles for a filed stage, unlocked evidence and achievements, and a fanfare at the end. Nothing loops, nothing plays on load (the audio context is created on the first click inside FIELD MODE), and each effect stops the previous one. The Sound on/off control sits on the intro and in the HUD; the choice is stored in its own `localStorage` key, `unfold.fieldSound`, outside the progress save.
+**Sound (FIELD, SCALE, SIGNAL and SCROLL MODE).** Short effects generated with the Web Audio API (no audio files, no libraries): a tap for options, bleeps for picks and right/wrong calls, a glitch stinger between stages, jingles for a filed stage, unlocked evidence and achievements, and a fanfare at the end. Nothing loops, nothing plays on load (the audio context is created on the first click inside FIELD MODE), and each effect stops the previous one. The Sound on/off control sits on the intro and in the HUD; the choice is stored in its own `localStorage` key, `unfold.fieldSound`, outside the progress save.
+
+### SCALE MODE factory (optional per session)
+
+Session 04 has a `factory` block in `sessions.js` and is played as THE CREATIVE FACTORY, four stages for a fictional brand, PULSE AUDIO:
+
+1. **Back to the Future** (time machine): two career scenarios framed as the speaker's view, then the session's $100,000 timeline (first contact Jun 2027, PO Jan 2028, invoice Mar 2028, payment Jun 2028).
+2. **Make It** (creative studio): pick a product, background, headline (or write one, max 26 characters), layout and button, with a large live preview, then LOCK IN MY CREATIVE. Every choice gets full marks; there is no right design.
+3. **Multiply It** (template press): mark each element fixed or fed by data, then handle five client requests by switching format or editing the simulated data feed (price, offer, stock, market). Formats re-lay the ad out (feed 1:1, story 9:16, display 1.91:1) instead of stretching it, and stock 0 puts that market's ad on hold. Run the factory to get 9 ads (3 markets × 3 formats) from the player's own master.
+4. **Make It Better** (test lab): read a simulated dashboard (impressions, clicks, CTR, engagement), spot why a two-change test teaches nothing, run a one-variable A/B test and decide what to do next. Test results are deterministic (a hash of the design and the variable) and are labelled as simulated; the copy never says a colour or headline guarantees performance.
+
+The finish screen (FACTORY ONLINE) shows the master, its variants, formats and localised versions, a production summary, XP per stage, achievements and the key lessons, with a replay. A run in progress is saved and can be resumed; the last campaign can be reopened from the intro. No timers, lives or currencies; wrong answers in stages 1 and 4 earn half marks on the next try.
+
+**Learn page.** The three Session 04 chapters are designed spreads, not text blocks: THE JOURNEY (pink, four threads with pixel icons), THE TIME MACHINE (a console with a destination dial, a $100,000 trip from first contact to cash, and a Singapore salary readout with its context) and CREATIVE AT SCALE (ivory: iceberg, Cape.io's figures as posters, a format fan, the feed monitor, four versioned ads, the publish-and-improve loop). Their words live in `learnArt` in `sessions.js`; they are rendered by `cfJourney`, `cfTM` and `cfScale` in `app.js` and styled under `.cf-j`, `.cf-tmx` and `.cf-sc`.
+
+**Sources.** Content follows the Cape.io deck presented by Vitaliy Nechaev, Head of ASEAN. Picture-only slides are described without adding stories. Cape.io's figures (−70% manual work, +30% performance) and the Singapore salary table are labelled as presented in the session, not as current official requirements. The live demo and the partner session aren't covered because the deck has no material for them. The exact session date isn't in the deck, so the card shows 2026.
+
+The code lives in the S04 section of `app.js` (state `K`, actions `k-*`); styles are scoped to `.game--factory`, `.cf-*` and `[data-session="s04"]`. The same sound effects run in SCALE MODE, sharing the `unfold.fieldSound` on/off setting with FIELD MODE.
+
+### SIGNAL MODE playbook (optional per session)
+
+Session 05, THE ALGORITHM SHIFT (M+C Saatchi: Shiva Grover and Melissa Yik), has an `arcade` block in `sessions.js` and is played as THE PLAYBOOK: a hub of five mini-games, playable in any order, each worth up to 200 XP (best score per game counts) and each writing one page of the player's marketing playbook.
+
+1. **Search Party** (fragmented discovery): plot three shoppers' journeys on a map of platform stations (TikTok, Google, Reddit, AI assistant, online store). Each leg is a need (inspire, compare, check, just tell me, buy); several stations are often equally good, and the feedback names the alternatives.
+2. **Get Discovered** (SEO and GEO): pick up to five information assets for the fictional brand LOOP, publish, and watch an illustrative results page and AI answer react. Clarity, credibility, community and consistency help; fake reviews, keyword stuffing and false claims get called out.
+3. **Spot the Sponsored** (ads in AI answers): pick a lens (organic, sponsored relevant, sponsored off-target, hidden ad) and tag every part of two AI conversations, then file the report to X-ray the answer.
+4. **The Creative Lab** (human, AI, hybrid): assign six production tasks to human-led, hybrid or AI-assisted lanes (tap to select and place, or drag), run the studio and read four illustrative dials plus a campaign preview. Many workflows pass.
+5. **Feed Frenzy** (creative-led targeting): build three ads for the fictional PUFF Mini from five creative directions and three openings, launch them into a broad, automated feed of 40 illustrative people, see which needs each ad found, then run a one-change A/B test.
+
+Finishing all five unlocks the ALGORITHM ADAPTER title screen. Games are short and not saved mid-run; scores, pages and achievements are saved in `stat(id).arcade`. Everything is deterministic and labelled as an illustrative simulation; nothing calls an API or models a real algorithm.
+
+**Sources.** Limited original material was available for this session. The five topics are the session's; the explanations, examples and visuals are UNFOLD's own, built on established marketing ideas, and the Learn page tags them as Supplementary. Speaker roles and the session date weren't provided, so they aren't shown (the card says 2026).
+
+The code lives in the S05 section of `app.js` (state `Z`, actions `z-*`, Learn renderers `alLearn`); styles are scoped to `.game--algo`, `.al-*`, `.g1-*` to `.g5-*`, `.alg-*`, `.ala-*`, `.alc-*`, `.alt-*` and `[data-session="s05"]`. Sound effects reuse the shared module and on/off setting.
+
+### SCROLL MODE · Behind the Feed (optional per session)
+
+Session 06, CRACK THE FEED (guest speaker Yinren Peh; TikTok: entertainment, discovery and commerce), is the final session. It has a `scroll` block in `sessions.js` and is played as BEHIND THE FEED: five linked levels on BLIP, a fictional short-form platform, with SIP STUDIO, a fictional bottle brand.
+
+1. **Train the Feed** (consumer): a working feed in an oversized phone. Watch, skip, like or save 12 posts; a deterministic interest score picks the next post, with wildcards at fixed positions, and a live interest profile shows what the feed has learned. Swipe up/down or use the buttons.
+2. **Break Out of the Bubble** (distribution operator): four waves on an audience network. Sharpen the hook, adapt the creative, explore a neighbouring community or push broadly; completion decides which communities pass, cool or spread. Pushing broadly too early backfires.
+3. **The Creator Casting Room** (creator strategist): cast creators (celebrity, established, niche, affiliate) within S$20,000, choose how much creative freedom to give and whether to require disclosure. Projected reach, trust, memory and commercial potential update live; several rosters work.
+4. **You're Live!** (livestream host): six untimed rounds. Read the pinned comment and pick a move (demo, answer, exclusive colour, story, discount, address a concern). Viewers, confidence, stock, orders, GMV, revenue and contribution all follow from the moves; repeated discounts raise GMV and lower contribution.
+5. **Viral or Valuable?** (brand decision-maker): attention, trust, memory and value computed from the earlier levels, a views-to-contribution ladder, a final AI production choice with safeguards, and a debrief built from the player's own decisions.
+
+Then **The Final UNFOLD**, the season finale, shows the six sessions as completed or not, using the same completion check as the session status chips (it never marks a session done that wasn't played on this device).
+
+Progress is saved after each level (resume from the intro); a finished run records best score, achievements and a Feed log on the progress page. Everything is deterministic and labelled illustrative; nothing models TikTok's or any real algorithm.
+
+**Sources.** The themes were informed by a secondary source, another student's lecture notes (Clarys's KRILLION), acknowledged with a link on the Learn page. All wording, examples, visuals and mechanics are UNFOLD's own; there are no speaker quotes or slide claims, and the session date isn't shown (the card says 2026).
+
+The code lives in the S06 section of `app.js` (state `Q`, actions `q-*`, Learn renderers `bfLearn`); styles are scoped to `.game--scroll`, `.bf-*`, `.q1-*` to `.q5-*`, `.qf-*` and `[data-session="s06"]`.
 
 ### Concept drill
 
@@ -118,7 +169,7 @@ THE HANDOFF simulates the session's agentic marketing workflow. It is not six au
 
 - A fully correct challenge answered without its hint gets a bonus (`game.bonus`, 25% for BUILD MODE).
 - Accuracy ignores bonuses. Titles, mastered concepts and "pct" achievements use accuracy.
-- XP = best main-game score (SHIP IT mission, THE HANDOFF or THE DIG) + best drill score in each session + 50 per unlocked achievement.
+- XP = best main-game score (SHIP IT mission, THE HANDOFF, THE DIG, THE CREATIVE FACTORY, THE PLAYBOOK or BEHIND THE FEED) + best drill score in each session + 50 per unlocked achievement.
 - Levels are unchanged: Folded 0 · Creased 400 · Opening up 1,200 · Unfolding 2,400 · Wide open 3,200.
 
 ## Run locally
